@@ -127,7 +127,12 @@ export async function runAllSearches() {
   const { supabase } = await requireUser();
   const { data: searches } = await supabase.from("saved_searches").select("*").eq("active", true);
   if (!searches?.length) redirect("/searches?error=Create a saved search first");
-  const admin = createAdminClient();
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return redirect(`/jobs?error=${encodeURIComponent("Searches are not set up yet. Add SUPABASE_SERVICE_ROLE_KEY to the app's environment variables.")}`);
+  }
   let added = 0;
   const problems: string[] = [];
   for (const s of searches as SavedSearchRow[]) {
