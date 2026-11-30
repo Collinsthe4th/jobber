@@ -5,7 +5,7 @@ const LEVEL_LABEL = { expert: "Expert", proficient: "Proficient", familiar: "Fam
 export function GapReport({ match }: { match: MatchBreakdown }) {
   return (
     <div className="card space-y-4 text-sm">
-      <div className="flex items-baseline justify-between border-b border-ink pb-3">
+      <div className="flex items-baseline justify-between border-b border-line pb-3">
         <h2 className="font-semibold">Fit and gaps</h2>
         <span className="font-mono text-xs">
           {match.score}/100 · {match.label.toUpperCase()}
@@ -50,7 +50,7 @@ export function GapReport({ match }: { match: MatchBreakdown }) {
           </div>
         </div>
       )}
-      <dl className="grid grid-cols-2 border-t border-ink pt-3 font-mono text-xs">
+      <dl className="grid grid-cols-2 border-t border-line pt-3 font-mono text-xs">
         <dt className="text-stone-500">EXPERIENCE</dt>
         <dd className="text-right">
           {match.yearsYouHave} yrs{match.yearsRequired !== null ? ` / ${match.yearsRequired}+ asked` : ""}

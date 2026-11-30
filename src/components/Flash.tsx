@@ -3,9 +3,9 @@ export function Flash({ error, message }: { error?: string; message?: string }) 
   return (
     <div
       role={error ? "alert" : "status"}
-      className={`mb-4 flex gap-3 border px-4 py-3 text-sm ${error ? "border-ink bg-ink text-paper" : "border-dashed border-ink"}`}
+      className={`mb-4 flex gap-3 rounded-[var(--radius-control)] border px-4 py-3 text-sm ${error ? "border-line-strong bg-raised text-ink" : "border-line bg-raised text-soft"}`}
     >
-      <span className="shrink-0 font-mono text-xs uppercase tracking-wider">{error ? "Error" : "Note"}</span>
+      <span aria-hidden className={`mt-1.5 size-1.5 shrink-0 rounded-full ${error ? "bg-ink" : "bg-mute"}`} />
       <span>{error ?? message}</span>
     </div>
   );

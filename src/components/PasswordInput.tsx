@@ -36,7 +36,7 @@ export function PasswordInput({
         aria-pressed={visible}
         aria-controls={id}
         title={visible ? "Hide password" : "Show password"}
-        className="absolute inset-y-0 right-0 grid w-11 place-items-center border-l border-ink text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper"
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-[var(--radius-control)] text-mute transition-colors hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
       >
         {visible ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
       </button>

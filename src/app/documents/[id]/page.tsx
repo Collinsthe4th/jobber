@@ -20,7 +20,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div>
-        <Link href={`/jobs/${doc.user_job_id}`} className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-stone-500 hover:text-ink"><ArrowLeftIcon className="h-4 w-4" /> Back to the job</Link>
+        <Link href={`/jobs/${doc.user_job_id}`} className="inline-flex items-center gap-2 text-sm text-mute hover:text-ink"><ArrowLeftIcon className="h-4 w-4" /> Back to the job</Link>
         <h1 className="mt-2 text-xl font-bold">
           {doc.kind === "resume" ? "Tailored resume" : "Cover letter"} v{doc.version}
           {job ? <span className="font-normal text-stone-500"> for {job.title} at {job.company}</span> : null}

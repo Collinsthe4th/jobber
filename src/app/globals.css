@@ -1,110 +1,86 @@
 @import "tailwindcss";
 
-/* Dark mode follows a "dark" class on <html>. Dark (black) is the default, light is the inverse. */
+/* Dark mode follows a "dark" class on <html>. Dark is the default, light is used when chosen. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 /*
- * Black and white only. Every colour the components use is mapped onto one ink colour and
- * one paper colour, so meaning comes from fill, border style and type instead of hue.
- * Light theme: black ink on white paper.
+ * Black and white, low contrast. Everything is built from a few neutral tokens:
+ * paper (page), raised (cards), hover, line (hairlines), ink (text), soft and mute (secondary text).
+ * The Tailwind colour scales the components still use are mapped onto the same neutrals.
+ * Light theme first, dark theme below.
  */
 @theme {
-  --color-ink: #000000;
-  --color-paper: #ffffff;
-  --color-brand: #000000;
-  --color-brand-soft: #ffffff;
-  --color-on-brand: #ffffff;
+  --color-paper: #f6f6f4;
+  --color-raised: #ffffff;
+  --color-hover: #efeeeb;
+  --color-line: #e3e2de;
+  --color-line-strong: #cfcec9;
+  --color-ink: #1d1d1b;
+  --color-soft: #5d5c57;
+  --color-mute: #8c8b85;
 
-  --color-white: #ffffff;
-  --color-stone-50: #ffffff;
-  --color-stone-100: #f0f0f0;
-  --color-stone-200: #000000;
-  --color-stone-300: #000000;
-  --color-stone-400: #8c8c8c;
-  --color-stone-500: #5c5c5c;
-  --color-stone-600: #333333;
-  --color-stone-700: #1a1a1a;
-  --color-stone-800: #000000;
-  --color-stone-900: #000000;
+  --color-brand: var(--color-ink);
+  --color-brand-soft: var(--color-hover);
+  --color-on-brand: var(--color-raised);
+  --color-white: var(--color-raised);
 
-  --color-emerald-100: #ffffff;
-  --color-emerald-600: #000000;
-  --color-emerald-700: #000000;
-  --color-emerald-800: #000000;
-  --color-emerald-900: #000000;
-  --color-rose-50: #ffffff;
-  --color-rose-100: #ffffff;
-  --color-rose-200: #000000;
-  --color-rose-700: #000000;
-  --color-rose-800: #000000;
-  --color-rose-900: #000000;
-  --color-amber-50: #ffffff;
-  --color-amber-100: #ffffff;
-  --color-amber-200: #000000;
-  --color-amber-500: #000000;
-  --color-amber-700: #000000;
-  --color-amber-800: #000000;
-  --color-amber-900: #000000;
-  --color-sky-100: #ffffff;
-  --color-sky-800: #000000;
-  --color-teal-50: #ffffff;
-  --color-teal-200: #000000;
-  --color-teal-500: #000000;
-  --color-teal-700: #000000;
-  --color-teal-900: #000000;
+  --color-stone-50: var(--color-paper);
+  --color-stone-100: var(--color-hover);
+  --color-stone-200: var(--color-line);
+  --color-stone-300: var(--color-line);
+  --color-stone-400: var(--color-mute);
+  --color-stone-500: var(--color-mute);
+  --color-stone-600: var(--color-soft);
+  --color-stone-700: var(--color-soft);
+  --color-stone-800: var(--color-ink);
+  --color-stone-900: var(--color-ink);
+
+  /* Status tints become neutral: the shape of a tag carries the meaning, not a colour. */
+  --color-emerald-100: var(--color-hover);
+  --color-emerald-600: var(--color-ink);
+  --color-emerald-700: var(--color-soft);
+  --color-emerald-800: var(--color-ink);
+  --color-emerald-900: var(--color-ink);
+  --color-rose-50: var(--color-raised);
+  --color-rose-100: var(--color-hover);
+  --color-rose-200: var(--color-line-strong);
+  --color-rose-700: var(--color-ink);
+  --color-rose-800: var(--color-ink);
+  --color-rose-900: var(--color-ink);
+  --color-amber-50: var(--color-raised);
+  --color-amber-100: var(--color-hover);
+  --color-amber-200: var(--color-line-strong);
+  --color-amber-500: var(--color-soft);
+  --color-amber-700: var(--color-soft);
+  --color-amber-800: var(--color-ink);
+  --color-amber-900: var(--color-ink);
+  --color-sky-100: var(--color-hover);
+  --color-sky-800: var(--color-ink);
+  --color-teal-50: var(--color-raised);
+  --color-teal-200: var(--color-line);
+  --color-teal-500: var(--color-soft);
+  --color-teal-700: var(--color-soft);
+  --color-teal-900: var(--color-ink);
+
+  --radius-card: 10px;
+  --radius-control: 7px;
 }
 
-/* Dark theme: white ink on black paper, with 1px white borders. */
 .dark {
   color-scheme: dark;
-  --color-ink: #ffffff;
-  --color-paper: #000000;
-  --color-brand: #ffffff;
-  --color-brand-soft: #000000;
-  --color-on-brand: #000000;
-
-  --color-white: #000000;
-  --color-stone-50: #000000;
-  --color-stone-100: #141414;
-  --color-stone-200: #ffffff;
-  --color-stone-300: #ffffff;
-  --color-stone-400: #7a7a7a;
-  --color-stone-500: #a6a6a6;
-  --color-stone-600: #cccccc;
-  --color-stone-700: #e6e6e6;
-  --color-stone-800: #ffffff;
-  --color-stone-900: #ffffff;
-
-  --color-emerald-100: #000000;
-  --color-emerald-600: #ffffff;
-  --color-emerald-700: #ffffff;
-  --color-emerald-800: #ffffff;
-  --color-emerald-900: #ffffff;
-  --color-rose-50: #000000;
-  --color-rose-100: #000000;
-  --color-rose-200: #ffffff;
-  --color-rose-700: #ffffff;
-  --color-rose-800: #ffffff;
-  --color-rose-900: #ffffff;
-  --color-amber-50: #000000;
-  --color-amber-100: #000000;
-  --color-amber-200: #ffffff;
-  --color-amber-500: #ffffff;
-  --color-amber-700: #ffffff;
-  --color-amber-800: #ffffff;
-  --color-amber-900: #ffffff;
-  --color-sky-100: #000000;
-  --color-sky-800: #ffffff;
-  --color-teal-50: #000000;
-  --color-teal-200: #ffffff;
-  --color-teal-500: #ffffff;
-  --color-teal-700: #ffffff;
-  --color-teal-900: #ffffff;
+  --color-paper: #0e0e0d;
+  --color-raised: #151514;
+  --color-hover: #1d1d1b;
+  --color-line: #272725;
+  --color-line-strong: #383835;
+  --color-ink: #e7e6e1;
+  --color-soft: #a4a39d;
+  --color-mute: #74736e;
 }
 
 body {
@@ -117,8 +93,8 @@ body {
 }
 
 /*
- * No outlines on buttons or fields. Keyboard focus is still visible: a focused button
- * inverts (ink fill, paper text) and a focused field gets a faint fill, both inside the 1px border.
+ * No outlines on buttons or fields. Keyboard focus is still visible: the element gets the
+ * hover fill and a stronger border, without a ring around it.
  */
 button,
 a,
@@ -131,49 +107,52 @@ summary {
 
 .btn,
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 border border-ink bg-transparent px-4 py-2 font-mono text-xs font-medium uppercase tracking-wider text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper disabled:pointer-events-none disabled:opacity-40;
+  @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] border px-3.5 py-2 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-40;
 }
-/*
- * The main action on a screen is marked with an arrow rather than a colour. The arrow is a
- * thick SVG stroke used as a mask, so it takes the button's text colour in both themes.
- */
+/* Main action: slightly raised and a stronger hairline, plus a thick arrow. */
+.btn {
+  @apply border-line-strong bg-raised text-ink hover:bg-hover focus-visible:border-ink focus-visible:bg-hover;
+}
+.btn-ghost {
+  @apply border-line text-soft hover:bg-hover hover:text-ink focus-visible:border-line-strong focus-visible:bg-hover focus-visible:text-ink;
+}
 .btn::after {
   content: "";
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 0.9rem;
+  height: 0.9rem;
   flex-shrink: 0;
   background-color: currentColor;
   -webkit-mask: var(--arrow-right) center / contain no-repeat;
   mask: var(--arrow-right) center / contain no-repeat;
 }
+.btn.no-arrow::after {
+  display: none;
+}
 :root {
-  --arrow-right: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.25' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 12h16M12 5l7 7-7 7'/%3E%3C/svg%3E");
+  --arrow-right: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
 }
 
 .input {
-  @apply w-full border border-ink bg-transparent px-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:bg-stone-100;
-}
-.input:is(select) {
-  @apply bg-paper;
+  @apply w-full rounded-[var(--radius-control)] border border-line bg-raised px-3 py-2 text-sm text-ink placeholder:text-mute focus:border-line-strong focus:bg-paper;
 }
 .label {
-  @apply mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500;
+  @apply mb-1.5 block text-xs font-medium text-mute;
 }
 .card {
-  @apply border border-ink bg-paper p-4 sm:p-5;
+  @apply rounded-[var(--radius-card)] border border-line bg-raised p-4 sm:p-5;
 }
-/* Small bordered tag used for metadata and skills. */
+/* Tags for metadata and skills. */
 .tag {
-  @apply inline-flex items-center border border-ink px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide;
+  @apply inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] text-soft;
 }
 .tag-solid {
-  @apply inline-flex items-center border border-ink bg-ink px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-paper;
+  @apply inline-flex items-center gap-1 rounded-full border border-line-strong bg-hover px-2 py-0.5 text-[11px] font-medium text-ink;
 }
 .tag-dashed {
-  @apply inline-flex items-center border border-dashed border-ink px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide;
+  @apply inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-2 py-0.5 text-[11px] text-mute;
 }
 
-/* Keeps sticky action bars above the mobile tab bar. */
+/* Keeps sticky action bars above the mobile dock. */
 .action-bar {
-  @apply sticky bottom-16 z-10 -mx-4 border-t border-ink bg-paper px-4 py-3 md:bottom-0;
+  @apply sticky bottom-20 z-10 -mx-4 border-t border-line bg-paper/95 px-4 py-3 md:bottom-0;
 }

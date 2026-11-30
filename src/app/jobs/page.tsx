@@ -133,9 +133,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto border border-stone-200 bg-white md:block">
+      <div className="hidden overflow-x-auto rounded-[var(--radius-card)] border border-line bg-raised md:block">
         <table className="w-full text-sm">
-          <thead className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-wider text-stone-500">
+          <thead className="border-b border-line text-left text-xs text-mute">
             <tr>
               <th className="px-3 py-2">Fit</th>
               <th className="px-3 py-2">Role</th>

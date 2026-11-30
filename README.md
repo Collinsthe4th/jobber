@@ -6,13 +6,14 @@ Jobber is a web app that finds remote jobs you can actually apply to, logs them 
 
 ## What it does
 
-1. **Finds jobs.** Saved searches pull listings from public job APIs (Himalayas, Jobicy, Remotive, Remote OK and Arbeitnow) and from company boards on Greenhouse, Lever and Ashby. You can also import a single job from a link or paste one in by hand.
-2. **Checks where you can apply from.** Each job is labelled Worldwide, Africa eligible, EMEA, Restricted or Unclear. The label comes from the location fields, timezone limits and phrases in the description (for example "must be authorized to work in the US"). This means a job tagged "Worldwide" that later says US only is still caught.
-3. **Tracks applications.** Every job sits in a tracker with a status (New, Saved, Tailored, Applied, Interviewing, Offer, Rejected, Archived), notes and the date you applied. The tracker exports to .xlsx or .csv.
-4. **Scores your fit.** Each job gets a score from 0 to 100 based on skill coverage, years of experience, job title and eligibility. The score is an estimate of fit, not a hiring probability. The same breakdown shows which required and preferred skills you are missing.
-5. **Tailors your resume.** You can keep several master resumes (for example one for Data Engineer roles and one for Data Analyst roles). A tailored version picks and rewords your own bullets for the job and fits on one page. It is exported as an ATS-friendly PDF (one column, standard headings, real text).
-6. **Writes cover letters.** Cover letters use only facts from your resume.
-7. **Keeps you in control.** Every draft opens in an editor with its warnings. The PDF can only be downloaded after you approve it. The app never sends anything on your behalf.
+1. **Shows a home feed.** Every posting Jobber collects appears on the Feed page, newest first, whatever your saved searches say. You can filter by "Open to Nigeria", "In Nigeria", "Worldwide" or "Africa & EMEA", search, and save any job to your tracker with one tap.
+2. **Finds jobs for Nigeria.** Postings come from public job APIs (Himalayas, Jobicy, Remotive, Remote OK, Arbeitnow), niche sources that link straight to the application (Hacker News "Who is hiring?", We Work Remotely, Working Nomads and Reddit hiring communities) and the job boards of companies that hire in Nigeria (for example Moniepoint, Paystack and ALX). Jobs based in Nigeria, including office roles in Lagos and Abuja, are kept alongside remote jobs open to Nigerian applicants.
+3. **Checks where you can apply from.** Each job is labelled Nigeria, Worldwide, Africa, EMEA, Restricted or Unclear. The label comes from the location fields, timezone limits and phrases in the description (for example "must be authorized to work in the US"). Roles limited to another African country (for example "Kenya only") are marked Restricted.
+4. **Tracks applications.** Every job sits in a tracker with a status (New, Saved, Tailored, Applied, Interviewing, Offer, Rejected, Archived), notes and the date you applied. The tracker exports to .xlsx or .csv and can sync with Google Sheets.
+5. **Scores your fit.** Each job gets a score from 0 to 100 based on skill coverage, years of experience, job title and eligibility. The score is an estimate of fit, not a hiring probability.
+6. **Tailors your resume and writes cover letters.** A tailored version picks and rewords your own bullets for the job, fits on one page and exports as an ATS-friendly PDF.
+7. **Lets you apply from Jobber.** Each job has an apply page with your approved documents and ready answers for the form. Jobs that take applications by email are sent from your own Gmail with your resume attached. Jobs that use an employer form (Greenhouse, Lever, Workday and so on) still have to be submitted on the employer's site, because those forms only accept submissions made there.
+8. **Keeps you in control.** Every draft opens in an editor with its warnings, a PDF can only be downloaded after you approve it, and nothing is sent until you press Send.
 
 ## How it avoids made-up claims
 
@@ -36,6 +37,10 @@ Jobber only uses sources that publish their listings for reuse. It does not scra
 | Remotive | Remote job API | Link back, and only a few requests a day |
 | Remote OK | Remote job API | Link back and mention Remote OK |
 | Arbeitnow | Job board API (mostly Europe) | Only remote jobs are kept |
+| Hacker News | Official Algolia API for the monthly "Who is hiring?" thread | Only posts with an application link or email are kept |
+| We Work Remotely | Public RSS feed | Link back to the original post |
+| Working Nomads | Public JSON feed | Link back to the original post |
+| Reddit | Official Data API (free for personal, non-commercial use) | Needs your own Reddit app. Only [Hiring] posts with an application link or email are kept |
 | Greenhouse, Lever, Ashby | Public company job boards | Published by the companies for their own careers pages |
 
 Every listing shows its source and links to the original post. Searches run at most once a day per search, which keeps the app well inside these limits. When a source refuses a request or rate limits it, the run is logged as partial and the error is shown on the Searches page.
@@ -136,8 +141,18 @@ The daily job (Vercel Cron) runs the searches, sends the alerts and syncs the sh
 3. Under Webhooks, add `https://jobber-two-hazel.vercel.app/api/inbound/resend` with the event `email.received`, then copy its signing secret into `RESEND_WEBHOOK_SECRET`.
 4. Redeploy. Without your own domain, Resend's shared sender only delivers to the email address of the Resend account, so set the alert email to that address.
 
+### Setting up Reddit (optional)
+
+1. Sign in to Reddit, open [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps) and create an app of type **script**. Use the live app URL as the redirect URI.
+2. Add `REDDIT_CLIENT_ID` (the short code under the app name), `REDDIT_CLIENT_SECRET` and `REDDIT_USERNAME` to Vercel and redeploy.
+3. Reddit's free API is for personal, non-commercial use. A public, paid version of Jobber would need Reddit's approval.
+
+### Sending email applications from Gmail
+
+On the Connect page, add your Gmail address and a Gmail app password (create one at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) after turning on 2-Step Verification). Jobber checks it with Gmail before saving it and stores it encrypted. Applications then go from your own address, and replies arrive in your inbox.
+
 ## Planned next
 
-1. A browser extension that saves the job you are viewing, including on sites that cannot be scraped
+1. A browser extension that fills in employer forms and saves the job you are viewing
 2. Interview preparation from the gap report
 3. Your own domain for alerts and the forwarding address

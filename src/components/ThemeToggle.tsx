@@ -33,7 +33,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
-      className={`inline-flex h-9 w-9 items-center justify-center border border-ink text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center border border-line text-ink transition-colors hover:bg-hover focus-visible:bg-hover ${className}`}
     >
       {/* Before hydration the state is unknown, so show nothing rather than the wrong icon. */}
       {dark === null ? <span className="h-4 w-4" /> : dark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}

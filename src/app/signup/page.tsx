@@ -18,7 +18,7 @@ export default async function SignupPage({
     return (
       <AuthShell mode="signup">
         <div className="text-center">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center border border-ink">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center border border-line">
             <MailIcon className="h-7 w-7" />
           </div>
           <h2 className="text-2xl font-bold">Check your inbox</h2>

@@ -9,7 +9,7 @@ export function StatusSelect({ id, value }: { id: string; value: string }) {
   return (
     <select
       aria-label="Application status"
-      className="border border-ink bg-paper px-2 py-1 font-mono text-xs uppercase tracking-wide text-ink disabled:opacity-50"
+      className="rounded-[var(--radius-control)] border border-line bg-raised px-2 py-1 text-xs text-ink disabled:opacity-50"
       defaultValue={value}
       disabled={pending}
       onChange={(e) => {

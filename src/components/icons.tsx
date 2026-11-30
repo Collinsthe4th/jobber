@@ -88,3 +88,28 @@ export const PlugIcon = ({ className }: P) => (
     <path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" />
   </svg>
 );
+export const HomeIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+  </svg>
+);
+export const BookmarkIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M6 3h12v18l-6-4-6 4z" />
+  </svg>
+);
+export const SendIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+  </svg>
+);
+export const ExternalIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  </svg>
+);
+export const RefreshIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M20 11a8 8 0 0 0-14.7-4.3L3 9M4 13a8 8 0 0 0 14.7 4.3L21 15M3 4v5h5M21 20v-5h-5" />
+  </svg>
+);

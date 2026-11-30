@@ -5,6 +5,7 @@ import { ELIGIBILITY_LABELS, type Eligibility } from "@/lib/jobs/types";
  * solid fill = open to you, solid border = probably open, dashed = unclear, struck through = closed.
  */
 const ELIGIBILITY_STYLE: Record<Eligibility, string> = {
+  nigeria: "tag-solid",
   global: "tag-solid",
   africa: "tag-solid",
   emea: "tag",
@@ -31,10 +32,10 @@ export function ScoreBadge({ score }: { score: number | null }) {
   const filled = Math.round(score / 10);
   return (
     <span title="Estimated fit with your resume (not a hiring probability)" className="inline-flex items-center gap-2 font-mono text-xs">
-      <span className={`w-7 text-right font-semibold ${score >= 75 ? "underline decoration-2 underline-offset-4" : ""}`}>{score}</span>
+      <span className={`w-7 text-right ${score >= 75 ? "font-semibold text-ink" : "text-soft"}`}>{score}</span>
       <span aria-hidden className="flex gap-px">
         {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className={`h-3 w-1 border border-ink ${i < filled ? "bg-ink" : ""}`} />
+          <span key={i} className={`h-3 w-1 rounded-[1px] ${i < filled ? "bg-soft" : "bg-line-strong/60"}`} />
         ))}
       </span>
     </span>
