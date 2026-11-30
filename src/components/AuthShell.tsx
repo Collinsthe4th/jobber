@@ -57,9 +57,11 @@ export function AuthShell({ mode, children }: { mode: Mode; children: React.Reac
         </div>
         <div>
           <h1 className="text-4xl font-semibold leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl">
-            {copy.headline.map((line) => (
+            {/* The space between lines keeps the words apart for screen readers and copied text. */}
+            {copy.headline.map((line, i) => (
               <span key={line} className="block">
                 {line}
+                {i < copy.headline.length - 1 ? " " : ""}
               </span>
             ))}
           </h1>
