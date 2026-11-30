@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}/jobs`);
+    if (!error) return NextResponse.redirect(`${origin}/`);
   }
   return NextResponse.redirect(
     `${origin}/login?${new URLSearchParams({ message: "Your email is confirmed. Sign in to continue." })}`,

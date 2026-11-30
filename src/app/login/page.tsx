@@ -30,7 +30,7 @@ export default async function LoginPage({
       )}
 
       <form action={signIn} className="space-y-4">
-        <input type="hidden" name="next" value={sp.next ?? "/jobs"} />
+        <input type="hidden" name="next" value={sp.next ?? "/"} />
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input className="input" id="email" name="email" type="email" required autoComplete="email" defaultValue={sp.email} placeholder="you@example.com" />

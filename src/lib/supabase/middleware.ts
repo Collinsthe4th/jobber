@@ -39,7 +39,7 @@ export async function updateSession(request: NextRequest) {
   // A signed-in user has no reason to see the sign in or sign up pages.
   if (user && AUTH_PAGES.includes(path)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/jobs";
+    url.pathname = "/";
     url.search = "";
     return NextResponse.redirect(url);
   }

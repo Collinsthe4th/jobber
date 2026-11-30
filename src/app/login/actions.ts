@@ -5,8 +5,8 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: FormDataEntryValue | null) {
-  const next = typeof value === "string" ? value : "/jobs";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/jobs";
+  const next = typeof value === "string" ? value : "/";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/";
 }
 
 const q = (params: Record<string, string>) => new URLSearchParams(params).toString();
@@ -58,7 +58,7 @@ export async function signUp(formData: FormData) {
     redirect(`/login?${q({ message: "An account with this email already exists. Sign in below.", email })}`);
   }
   // With email confirmation turned off, the user is signed in straight away.
-  if (data.session) redirect("/jobs");
+  if (data.session) redirect("/");
   redirect(`/signup?${q({ sent: "1", email })}`);
 }
 

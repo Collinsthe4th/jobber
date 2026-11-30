@@ -4,6 +4,7 @@ import { runSavedSearch, type SavedSearchRow } from "@/lib/services/ingest";
 import { sendMatchAlert } from "@/lib/services/alerts";
 import { resendConfigured } from "@/lib/email/resend";
 import { syncSheet } from "@/lib/google/sheets";
+import { refreshFeed } from "@/lib/services/feed";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -21,6 +22,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const admin = createAdminClient();
+  // 0. The shared home feed, from every source and the Nigerian company boards.
+  let feed: unknown;
+  try {
+    feed = (await refreshFeed(admin, { force: true })).state;
+  } catch (err) {
+    feed = { error: (err as Error).message };
+  }
   const since = new Date(Date.now() - 20 * 3_600_000).toISOString();
   const { data: searches, error } = await admin
     .from("saved_searches")
@@ -64,5 +72,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ searches: searchResults, alerts, syncs });
+  return NextResponse.json({ feed, searches: searchResults, alerts, syncs });
 }
