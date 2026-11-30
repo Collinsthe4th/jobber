@@ -46,7 +46,7 @@ export default async function JobDetail({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
-        <Link href="/jobs" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-stone-500 hover:text-ink"><ArrowLeftIcon className="h-4 w-4" /> All jobs</Link>
+        <Link href="/jobs" className="inline-flex items-center gap-2 text-sm text-mute hover:text-ink"><ArrowLeftIcon className="h-4 w-4" /> All jobs</Link>
         <Flash error={sp.error} message={sp.message} />
         <div className="card">
           <div className="flex items-start justify-between gap-4">
@@ -64,6 +64,7 @@ export default async function JobDetail({
             {job.seniority && <span className="tag">{job.seniority}</span>}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Link href={`/jobs/${row.id}/apply`} className="btn">Apply</Link>
             <StatusSelect id={row.id} value={row.status} />
             {applyLink && (
               <a href={applyLink} target="_blank" rel="noopener noreferrer" className="btn-ghost">
@@ -146,11 +147,11 @@ export default async function JobDetail({
         {emails && emails.length > 0 && (
           <div className="card">
             <h2 className="mb-2 font-semibold">Emails from the company</h2>
-            <ul className="divide-y divide-ink border-y border-ink text-sm">
+            <ul className="divide-y divide-line border-y border-line text-sm">
               {emails.map((e) => (
                 <li key={e.id} className="space-y-1 py-2">
                   <div className="truncate">{e.subject || "(no subject)"}</div>
-                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase text-stone-500">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500">
                     <span>
                       {new Date(e.received_at).toLocaleDateString("en-GB")} · {e.category}
                       {e.applied && !e.undone && e.new_status ? ` · moved to ${e.new_status}` : ""}
@@ -158,7 +159,7 @@ export default async function JobDetail({
                     </span>
                     {e.applied && !e.undone && (
                       <form action={undoEmailChange.bind(null, e.id)}>
-                        <button className="border border-ink px-2 py-0.5 text-ink hover:bg-ink hover:text-paper">Undo</button>
+                        <button className="border border-line px-2 py-0.5 text-ink hover:bg-hover">Undo</button>
                       </form>
                     )}
                   </div>

@@ -7,7 +7,8 @@ import { CopyField } from "@/components/CopyField";
 import { googleConfigured } from "@/lib/google/oauth";
 import { inboundConfigured, inboxAddress, resendConfigured } from "@/lib/email/resend";
 import { STATUS_LABELS, type Status } from "@/lib/constants";
-import { syncNow, disconnectGoogle, saveAlertSettings, sendTestAlert, createInboxAddress, clearForwardingConfirmation, undoEmailChange } from "./actions";
+import { syncNow, disconnectGoogle, saveAlertSettings, sendTestAlert, createInboxAddress, clearForwardingConfirmation, undoEmailChange, connectGmail, disconnectGmail } from "./actions";
+import { gmailSender } from "@/lib/email/gmail";
 
 export const metadata: Metadata = { title: "Connections" };
 
@@ -31,15 +32,15 @@ const ATS_DOMAINS = [
 
 const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "never");
 
-function Section({ n, title, status, children }: { n: string; title: string; status: string; children: React.ReactNode }) {
+function Section({ n, title, status, children, id }: { n: string; title: string; status: string; children: React.ReactNode; id?: string }) {
   return (
-    <section className="card space-y-4">
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink pb-3">
+    <section id={id} className="card scroll-mt-20 space-y-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
         <h2 className="text-lg font-semibold">
           <span className="mr-3 font-mono text-xs text-stone-500">{n}</span>
           {title}
         </h2>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-stone-500">{status}</span>
+        <span className="text-xs text-mute">{status}</span>
       </header>
       {children}
     </section>
@@ -70,6 +71,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
     .filter((c) => c.length > 2)
     .slice(0, 15);
   const gmailQuery = `from:(${ATS_DOMAINS.join(" OR ")})${companies.length ? ` OR ${companies.map((c) => `"${c}"`).join(" OR ")}` : ""} OR subject:("your application" OR "thank you for applying" OR interview OR "next steps")`;
+  const sender = await gmailSender(createAdminClient(), userId);
   const confirmation = profile?.forwarding_confirmation as { code: string | null; link: string | null; received_at: string } | null;
 
   return (
@@ -179,8 +181,8 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                 it, and Jobber shows it here.
               </p>
               {confirmation ? (
-                <div className="border border-ink p-3">
-                  <div className="font-mono text-xs uppercase tracking-wider text-stone-500">Gmail confirmation, received {when(confirmation.received_at)}</div>
+                <div className="border border-line p-3">
+                  <div className="text-xs text-mute">Gmail confirmation, received {when(confirmation.received_at)}</div>
                   {confirmation.code && <div className="mt-1 font-mono text-2xl font-semibold tracking-widest">{confirmation.code}</div>}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {confirmation.link && (
@@ -216,9 +218,9 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         )}
 
         {events && events.length > 0 && (
-          <div className="border-t border-ink pt-4">
+          <div className="border-t border-line pt-4">
             <div className="label">Recent emails</div>
-            <ul className="divide-y divide-ink border-y border-ink text-sm">
+            <ul className="divide-y divide-line border-y border-line text-sm">
               {events.map((e) => (
                 <li key={e.id} className="flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
@@ -227,7 +229,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                       {when(e.received_at)} · {e.from_name || e.from_address} · {e.category.replace("_", " ").toUpperCase()}
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase">
+                  <div className="flex shrink-0 items-center gap-2 text-[11px]">
                     {e.applied && !e.undone && e.new_status ? (
                       <>
                         {e.user_job_id && (
@@ -236,7 +238,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                           </Link>
                         )}
                         <form action={undoEmailChange.bind(null, e.id)}>
-                          <button className="border border-ink px-2 py-1 hover:bg-ink hover:text-paper">Undo</button>
+                          <button className="border border-line px-2 py-1 hover:bg-hover">Undo</button>
                         </form>
                       </>
                     ) : e.undone ? (
@@ -249,6 +251,54 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
               ))}
             </ul>
           </div>
+        )}
+      </Section>
+      <Section id="gmail" n="04" title="Send applications from Gmail" status={sender ? `Sending as ${sender.email}` : "Not connected"}>
+        <p className="text-sm text-soft">
+          Some jobs take applications by email. Jobber can send those from your own Gmail with your approved resume attached, so replies come
+          straight to your inbox. Nothing is ever sent until you press Send on the apply page.
+        </p>
+        {sender ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="tag-solid">{sender.email}</span>
+            <form action={disconnectGmail}>
+              <button className="btn-ghost">Disconnect</button>
+            </form>
+          </div>
+        ) : (
+          <>
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-soft">
+              <li>
+                Turn on 2-Step Verification in your Google account, if it is not on already.
+              </li>
+              <li>
+                Open{" "}
+                <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-ink underline">
+                  myaccount.google.com/apppasswords
+                </a>
+                , create an app password called Jobber, and copy the 16 letters.
+              </li>
+              <li>Paste it below. Jobber checks it with Gmail before saving it, and stores it encrypted.</li>
+            </ol>
+            <form action={connectGmail} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+              <div>
+                <label className="label" htmlFor="gmail">Gmail address</label>
+                <input id="gmail" name="gmail" type="email" required placeholder="you@gmail.com" className="input" />
+              </div>
+              <div>
+                <label className="label" htmlFor="app_password">App password</label>
+                <input id="app_password" name="app_password" type="password" required autoComplete="off" placeholder="abcd efgh ijkl mnop" className="input font-mono" />
+              </div>
+              <div>
+                <label className="label" htmlFor="display_name">Name on emails</label>
+                <input id="display_name" name="display_name" placeholder={user?.user_metadata?.full_name ?? "Your name"} defaultValue={user?.user_metadata?.full_name ?? ""} className="input" />
+              </div>
+              <label className="flex items-center gap-2 text-xs text-mute sm:col-span-2">
+                <input type="checkbox" name="workspace" /> My address is a Google Workspace (company) address
+              </label>
+              <button className="btn">Connect Gmail</button>
+            </form>
+          </>
         )}
       </Section>
     </div>

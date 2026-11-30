@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { syncSheet } from "@/lib/google/sheets";
 import { revoke } from "@/lib/google/oauth";
 import { sendMatchAlert } from "@/lib/services/alerts";
+import { saveGmailSender } from "@/lib/email/gmail";
 
 const back = (q: Record<string, string>) => redirect(`/connections?${new URLSearchParams(q)}`);
 
@@ -91,4 +92,28 @@ export async function undoEmailChange(eventId: string) {
   await supabase.from("email_events").update({ undone: true }).eq("id", eventId);
   revalidatePath(`/jobs/${ev.user_job_id}`);
   revalidatePath("/connections");
+}
+
+export async function connectGmail(formData: FormData) {
+  const { user } = await requireUser();
+  const email = String(formData.get("gmail") ?? "").trim();
+  const password = String(formData.get("app_password") ?? "");
+  const name = String(formData.get("display_name") ?? "").trim() || null;
+  let q: Record<string, string>;
+  try {
+    if (!/@(gmail|googlemail)\.com$/i.test(email) && !formData.get("workspace")) {
+      throw new Error("Use a Gmail address, or tick the Google Workspace box for a company address hosted by Google.");
+    }
+    await saveGmailSender(createAdminClient(), user.id, email, password, name);
+    q = { message: `Gmail connected. Email applications will be sent from ${email}.` };
+  } catch (err) {
+    q = { error: (err as Error).message };
+  }
+  back(q);
+}
+
+export async function disconnectGmail() {
+  const { user } = await requireUser();
+  await createAdminClient().from("gmail_senders").delete().eq("user_id", user.id);
+  back({ message: "Gmail disconnected. You can also delete the app password in your Google account." });
 }
