@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runSavedSearch, type SavedSearchRow } from "@/lib/services/ingest";
+import { sendMatchAlert } from "@/lib/services/alerts";
+import { resendConfigured } from "@/lib/email/resend";
+import { syncSheet } from "@/lib/google/sheets";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 /**
- * Runs every active saved search once. Vercel Cron calls this daily (see vercel.json) and
- * sends CRON_SECRET as a Bearer token. Searches that already ran in the last 20 hours are
- * skipped, which also keeps us well inside the job APIs' fair use limits.
+ * The daily job. Vercel Cron calls it once a day (see vercel.json) with CRON_SECRET as a Bearer
+ * token. It runs in three steps:
+ * 1. every active saved search that has not run in the last 20 hours,
+ * 2. one alert email per user who got new strong matches,
+ * 3. a Google Sheets sync for every connected user, so sheet edits come back at least daily.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -25,14 +30,39 @@ export async function GET(request: Request) {
     .limit(50);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const results: { id: string; added?: number; error?: string }[] = [];
+  const searchResults: { id: string; added?: number; error?: string }[] = [];
+  const usersWithNewJobs = new Set<string>();
   for (const s of (searches ?? []) as SavedSearchRow[]) {
     try {
       const r = await runSavedSearch(admin, s);
-      results.push({ id: s.id, added: r.added });
+      searchResults.push({ id: s.id, added: r.added });
+      if (r.added > 0) usersWithNewJobs.add(s.user_id);
     } catch (err) {
-      results.push({ id: s.id, error: (err as Error).message });
+      searchResults.push({ id: s.id, error: (err as Error).message });
     }
   }
-  return NextResponse.json({ ran: results.length, results });
+
+  const alerts: { user: string; sent?: number; error?: string }[] = [];
+  if (resendConfigured()) {
+    for (const userId of usersWithNewJobs) {
+      try {
+        alerts.push({ user: userId, sent: await sendMatchAlert(admin, userId) });
+      } catch (err) {
+        alerts.push({ user: userId, error: (err as Error).message });
+      }
+    }
+  }
+
+  const syncs: { user: string; rows?: number; error?: string }[] = [];
+  const { data: connections } = await admin.from("google_connections").select("user_id").limit(200);
+  for (const c of connections ?? []) {
+    try {
+      const r = await syncSheet(admin, c.user_id);
+      syncs.push({ user: c.user_id, rows: r.rows });
+    } catch (err) {
+      syncs.push({ user: c.user_id, error: (err as Error).message });
+    }
+  }
+
+  return NextResponse.json({ searches: searchResults, alerts, syncs });
 }

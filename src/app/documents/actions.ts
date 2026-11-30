@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { parseCoverLetter, parseTailoredResume } from "@/lib/resume/validate";
 import { loadResume, loadSettings } from "@/lib/services/context";
 import { checkCoverLetter, groundTailoredResume } from "@/lib/resume/grounding";
+import { syncSheetSoon } from "@/lib/services/sheetTrigger";
 
 /**
  * Saves the user's edits. Edits go back to "draft" so a changed document is always
@@ -46,12 +47,13 @@ export async function saveDocument(id: string, json: string) {
 }
 
 export async function approveDocument(id: string) {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   const { data: doc, error } = await supabase.from("documents").update({ status: "approved" }).eq("id", id).select("user_job_id, kind").single();
   if (error) throw new Error(error.message);
   if (doc.kind === "resume") {
     // Only move a job forward to "tailored", never backwards from applied or later.
     await supabase.from("user_jobs").update({ status: "tailored" }).eq("id", doc.user_job_id).in("status", ["new", "saved"]);
+    syncSheetSoon(user.id);
   }
   revalidatePath(`/documents/${id}`);
   revalidatePath(`/jobs/${doc.user_job_id}`);

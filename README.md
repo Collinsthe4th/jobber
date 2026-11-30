@@ -60,7 +60,8 @@ Free tiers have daily limits and some providers may use free-tier data to improv
 2. Supabase for accounts, the Postgres database and private file storage
 3. `@react-pdf/renderer` for the PDFs, `exceljs` for the spreadsheet export
 4. `unpdf` and `mammoth` to read uploaded PDF and DOCX resumes
-5. Vercel for hosting and the daily scheduled search
+5. Vercel for hosting and the daily scheduled job
+6. Google Sheets API and Resend for the connections
 
 The database schema is in `supabase/migrations`. Job listings are stored once in a shared table. Everything personal (resumes, settings, the tracker and drafts) is private to its owner through row level security.
 
@@ -110,10 +111,33 @@ npm test
 3. The one-page check is an estimate of line count. Very long bullets can still push the PDF onto a second page, so check the download.
 4. Scanned (image only) PDFs cannot be read. Upload a DOCX or a text-based PDF instead.
 
+## Connections
+
+The Connections page links Jobber to three outside services. Each one is optional, and the app works without them.
+
+1. **Google Sheets.** Jobber creates a sheet called "Jobber Applications" in your Drive and keeps it in step with the tracker. Status, Applied on and Notes can be edited in the sheet, and those edits come back to Jobber. Every other column is rewritten from Jobber. Jobber only asks for access to the files it creates (the `drive.file` permission), so it cannot read the rest of your Drive and Google does not need to review the app.
+2. **Email alerts.** After the daily searches, Jobber emails a digest of new jobs at or above your chosen fit score. Each job is only sent once. Alerts are sent through Resend.
+3. **Email tracking.** You forward replies from companies to a private Jobber address (through a Gmail filter). Jobber sorts each email (received, interview, rejected, offer or other), matches it to a tracked job and moves the status forward. Every change can be undone, and only a 400-character snippet of each email is stored. I chose forwarding over reading Gmail directly, because Gmail access is a restricted Google permission that expires every 7 days until Google approves the app.
+
+The daily job (Vercel Cron) runs the searches, sends the alerts and syncs the sheets. Status changes in the app also sync the sheet straight away.
+
+### Setting up Google Sheets
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Sheets API** and **Google Drive API**.
+2. Under **Google Auth Platform**, set up the consent screen (External), and add the scopes `openid`, `email` and `https://www.googleapis.com/auth/drive.file`.
+3. Set the publishing status to **In production**. These scopes are not sensitive, so no review is needed, and tokens in "Testing" mode expire after 7 days.
+4. Create an **OAuth client ID** of type Web application with the redirect URI `https://jobber-two-hazel.vercel.app/api/google/callback`.
+5. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the Vercel environment variables and redeploy.
+
+### Setting up Resend (alerts and email tracking)
+
+1. Create a free account at [resend.com](https://resend.com) and an API key. Add it as `RESEND_API_KEY`.
+2. In Resend, open Emails, then Receiving, and copy your receiving domain (it looks like `abcd1234.resend.app`). Add it as `RESEND_INBOUND_DOMAIN`.
+3. Under Webhooks, add `https://jobber-two-hazel.vercel.app/api/inbound/resend` with the event `email.received`, then copy its signing secret into `RESEND_WEBHOOK_SECRET`.
+4. Redeploy. Without your own domain, Resend's shared sender only delivers to the email address of the Resend account, so set the alert email to that address.
+
 ## Planned next
 
-1. Two-way sync with Google Sheets
-2. Email alerts for new strong matches
-3. Gmail tracking that updates statuses when a company replies
-4. A browser extension that saves the job you are viewing, including on sites that cannot be scraped
-5. Interview preparation from the gap report
+1. A browser extension that saves the job you are viewing, including on sites that cannot be scraped
+2. Interview preparation from the gap report
+3. Your own domain for alerts and the forwarding address

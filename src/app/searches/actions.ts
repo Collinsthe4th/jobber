@@ -6,6 +6,9 @@ import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runSavedSearch, type SavedSearchRow } from "@/lib/services/ingest";
 import { SOURCE_OPTIONS, ELIGIBILITY_OPTIONS } from "@/lib/constants";
+import { syncSheetSoon } from "@/lib/services/sheetTrigger";
+import { sendMatchAlert } from "@/lib/services/alerts";
+import { resendConfigured } from "@/lib/email/resend";
 
 const SOURCE_IDS = new Set<string>(SOURCE_OPTIONS.map((s) => s.value));
 const ELIGIBILITY_IDS = new Set<string>(ELIGIBILITY_OPTIONS.map((s) => s.value));
@@ -57,14 +60,19 @@ export async function saveSearch(id: string | null, formData: FormData) {
 }
 
 export async function runSearchNow(id: string) {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   // Reading through the user's client confirms the search belongs to them before the service role runs it.
   const { data: search } = await supabase.from("saved_searches").select("*").eq("id", id).single();
   if (!search) redirect("/searches?error=Search not found");
   let target: string;
   try {
-    const r = await runSavedSearch(createAdminClient(), search as SavedSearchRow);
+    const admin = createAdminClient();
+    const r = await runSavedSearch(admin, search as SavedSearchRow);
     const problems = Object.entries(r.sources).filter(([, s]) => s.error).map(([k, s]) => `${k}: ${s.error}`);
+    if (r.added > 0 && resendConfigured()) {
+      await sendMatchAlert(admin, user.id).catch((err: Error) => problems.push(`alert: ${err.message}`));
+    }
+    if (r.added > 0) syncSheetSoon(user.id);
     target = `/searches?message=${encodeURIComponent(
       `Checked ${r.fetched} listings, ${r.matched} matched your filters, ${r.added} new added to your tracker.${problems.length ? ` Problems: ${problems.join("; ")}` : ""}`,
     )}`;

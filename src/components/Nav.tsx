@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
-import { BriefcaseIcon, FileIcon, LogOutIcon, SearchIcon, SlidersIcon } from "./icons";
+import { BriefcaseIcon, FileIcon, LogOutIcon, PlugIcon, SearchIcon, SlidersIcon } from "./icons";
 
 const links = [
   { href: "/jobs", label: "Jobs", Icon: BriefcaseIcon },
   { href: "/searches", label: "Searches", Icon: SearchIcon },
   { href: "/resumes", label: "Resumes", Icon: FileIcon },
   { href: "/settings", label: "Settings", Icon: SlidersIcon },
+  { href: "/connections", label: "Connect", Icon: PlugIcon },
 ];
 
 /** Wordmark: [JOBBER] in mono, always black on a white block, in both themes. */
@@ -69,13 +70,13 @@ export function Nav({ email }: { email: string }) {
 
       {/* Tab bar for phones, where a row of links would not fit. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
-        <div className="grid grid-cols-4 divide-x divide-ink">
+        <div className="grid grid-cols-5 divide-x divide-ink">
           {links.map(({ href, label, Icon }) => (
             <Link
               key={href}
               href={href}
               aria-current={active(href) ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 py-2 font-mono text-[10px] uppercase tracking-wider ${active(href) ? "bg-ink text-paper" : ""}`}
+              className={`flex flex-col items-center gap-1 py-2 font-mono text-[9px] uppercase tracking-wide sm:text-[10px] ${active(href) ? "bg-ink text-paper" : ""}`}
             >
               <Icon className="h-5 w-5" />
               {label}

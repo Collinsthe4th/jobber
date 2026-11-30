@@ -11,6 +11,7 @@ import { aiAvailable } from "@/lib/ai/provider";
 import type { UserJobRow } from "@/lib/services/context";
 import type { MatchBreakdown } from "@/lib/resume/score";
 import { generateDocument, rescore, saveNotes } from "../actions";
+import { undoEmailChange } from "@/app/connections/actions";
 
 export default async function JobDetail({
   params,
@@ -27,10 +28,16 @@ export default async function JobDetail({
   const row = data as unknown as UserJobRow;
   const job = row.job;
 
-  const [{ data: resumes }, { data: settings }, { data: docs }] = await Promise.all([
+  const [{ data: resumes }, { data: settings }, { data: docs }, { data: emails }] = await Promise.all([
     supabase.from("master_resumes").select("id, name, is_default").order("is_default", { ascending: false }),
     supabase.from("application_settings").select("id, name, is_default").order("is_default", { ascending: false }),
     supabase.from("documents").select("id, kind, version, status, generator, created_at").eq("user_job_id", id).order("created_at", { ascending: false }),
+    supabase
+      .from("email_events")
+      .select("id, received_at, subject, from_name, category, previous_status, new_status, applied, undone")
+      .eq("user_job_id", id)
+      .order("received_at", { ascending: false })
+      .limit(10),
   ]);
 
   const match = row.match_breakdown as MatchBreakdown | null;
@@ -130,6 +137,31 @@ export default async function JobDetail({
                   <span className={`text-xs ${d.status === "approved" ? "text-emerald-700" : "text-amber-700"}`}>
                     {d.status === "approved" ? "Approved" : "Needs review"}
                   </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {emails && emails.length > 0 && (
+          <div className="card">
+            <h2 className="mb-2 font-semibold">Emails from the company</h2>
+            <ul className="divide-y divide-ink border-y border-ink text-sm">
+              {emails.map((e) => (
+                <li key={e.id} className="space-y-1 py-2">
+                  <div className="truncate">{e.subject || "(no subject)"}</div>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase text-stone-500">
+                    <span>
+                      {new Date(e.received_at).toLocaleDateString("en-GB")} · {e.category}
+                      {e.applied && !e.undone && e.new_status ? ` · moved to ${e.new_status}` : ""}
+                      {e.undone ? " · undone" : ""}
+                    </span>
+                    {e.applied && !e.undone && (
+                      <form action={undoEmailChange.bind(null, e.id)}>
+                        <button className="border border-ink px-2 py-0.5 text-ink hover:bg-ink hover:text-paper">Undo</button>
+                      </form>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

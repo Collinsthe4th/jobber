@@ -83,3 +83,8 @@ export const ArrowRightIcon = ({ className }: P) => (
     <path d="M3 12h16M12 5l7 7-7 7" />
   </svg>
 );
+export const PlugIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" />
+  </svg>
+);

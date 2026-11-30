@@ -13,21 +13,26 @@ import { extractJobWithAi, tailorResume, writeCoverLetter } from "@/lib/resume/e
 import { loadResume, loadSettings, toJobForTailoring, type JobRow } from "@/lib/services/context";
 import { scoreMatch } from "@/lib/resume/score";
 import type { NormalizedJob } from "@/lib/jobs/types";
+import { syncSheetSoon } from "@/lib/services/sheetTrigger";
+import { sendMatchAlert } from "@/lib/services/alerts";
+import { resendConfigured } from "@/lib/email/resend";
 
 export async function updateStatus(userJobId: string, status: string) {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   if (!STATUSES.includes(status as Status)) throw new Error("Unknown status");
   const patch: Record<string, unknown> = { status };
   if (status === "applied") patch.applied_at = new Date().toISOString();
   const { error } = await supabase.from("user_jobs").update(patch).eq("id", userJobId);
   if (error) throw new Error(error.message);
+  syncSheetSoon(user.id);
   revalidatePath("/jobs");
   revalidatePath(`/jobs/${userJobId}`);
 }
 
 export async function saveNotes(userJobId: string, formData: FormData) {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   await supabase.from("user_jobs").update({ notes: String(formData.get("notes") ?? "").slice(0, 5000) }).eq("id", userJobId);
+  syncSheetSoon(user.id);
   revalidatePath(`/jobs/${userJobId}`);
 }
 
@@ -124,7 +129,7 @@ export async function addManualJob(formData: FormData) {
 }
 
 export async function runAllSearches() {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   const { data: searches } = await supabase.from("saved_searches").select("*").eq("active", true);
   if (!searches?.length) redirect("/searches?error=Create a saved search first");
   let admin: ReturnType<typeof createAdminClient>;
@@ -144,8 +149,18 @@ export async function runAllSearches() {
       problems.push(`${s.name}: ${(err as Error).message}`);
     }
   }
+  let alerted = "";
+  if (added > 0 && resendConfigured()) {
+    try {
+      const n = await sendMatchAlert(admin, user.id);
+      if (n) alerted = ` Emailed you ${n} strong match${n === 1 ? "" : "es"}.`;
+    } catch (err) {
+      problems.push(`alert: ${(err as Error).message}`);
+    }
+  }
+  if (added > 0) syncSheetSoon(user.id);
   revalidatePath("/jobs");
-  const msg = `Added ${added} new job${added === 1 ? "" : "s"}.${problems.length ? ` Some sources had problems: ${problems.slice(0, 3).join("; ")}` : ""}`;
+  const msg = `Added ${added} new job${added === 1 ? "" : "s"}.${alerted}${problems.length ? ` Some sources had problems: ${problems.slice(0, 3).join("; ")}` : ""}`;
   redirect(`/jobs?message=${encodeURIComponent(msg)}`);
 }
 
