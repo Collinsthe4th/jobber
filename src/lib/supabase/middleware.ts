@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/api/cron"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/api/cron"];
+const AUTH_PAGES = ["/login", "/signup"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,6 +34,13 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", path);
+    return NextResponse.redirect(url);
+  }
+  // A signed-in user has no reason to see the sign in or sign up pages.
+  if (user && AUTH_PAGES.includes(path)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/jobs";
+    url.search = "";
     return NextResponse.redirect(url);
   }
   return response;
