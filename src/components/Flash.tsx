@@ -2,10 +2,11 @@ export function Flash({ error, message }: { error?: string; message?: string }) 
   if (!error && !message) return null;
   return (
     <div
-      role="status"
-      className={`mb-4 rounded-md border px-4 py-3 text-sm ${error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-teal-200 bg-teal-50 text-teal-900"}`}
+      role={error ? "alert" : "status"}
+      className={`mb-4 flex gap-3 border px-4 py-3 text-sm ${error ? "border-ink bg-ink text-paper" : "border-dashed border-ink"}`}
     >
-      {error ?? message}
+      <span className="shrink-0 font-mono text-xs uppercase tracking-wider">{error ? "Error" : "Note"}</span>
+      <span>{error ?? message}</span>
     </div>
   );
 }

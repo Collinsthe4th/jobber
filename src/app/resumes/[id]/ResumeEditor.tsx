@@ -122,7 +122,7 @@ export function ResumeEditor({ id, initial }: { id: string; initial: ResumeData 
           </button>
         </div>
         {r.experience.map((e, i) => (
-          <div key={e.id} className="space-y-3 border-t border-stone-100 pt-4">
+          <div key={e.id} className="space-y-3 border-t border-stone-200 pt-4">
             <div className="grid gap-3 md:grid-cols-2">
               <Field label="Title" value={e.title} onChange={(v) => setExp(i, { title: v })} />
               <Field label="Company" value={e.company} onChange={(v) => setExp(i, { company: v })} />
@@ -150,7 +150,7 @@ export function ResumeEditor({ id, initial }: { id: string; initial: ResumeData 
           </button>
         </div>
         {r.projects.map((p, i) => (
-          <div key={p.id} className="space-y-3 border-t border-stone-100 pt-4">
+          <div key={p.id} className="space-y-3 border-t border-stone-200 pt-4">
             <div className="grid gap-3 md:grid-cols-2">
               <Field label="Name" value={p.name} onChange={(v) => setProj(i, { name: v })} />
               <Field label="Link" value={p.link} onChange={(v) => setProj(i, { link: v })} />
@@ -176,7 +176,7 @@ export function ResumeEditor({ id, initial }: { id: string; initial: ResumeData 
           </button>
         </div>
         {r.education.map((e, i) => (
-          <div key={e.id} className="grid gap-3 border-t border-stone-100 pt-4 md:grid-cols-2">
+          <div key={e.id} className="grid gap-3 border-t border-stone-200 pt-4 md:grid-cols-2">
             <Field label="Institution" value={e.institution} onChange={(v) => setEdu(i, { institution: v })} />
             <Field label="Qualification" value={e.qualification} onChange={(v) => setEdu(i, { qualification: v })} placeholder="BSc" />
             <Field label="Field" value={e.field} onChange={(v) => setEdu(i, { field: v })} placeholder="Computer Science" />

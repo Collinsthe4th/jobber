@@ -31,12 +31,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <div className="flex flex-wrap gap-2">
         {list.map((r) => (
-          <Link key={r.id} href={`/settings?id=${r.id}`} className={r.id === current?.id ? "btn" : "btn-ghost"}>
+          <Link key={r.id} href={`/settings?id=${r.id}`} className={`btn-ghost ${r.id === current?.id ? "bg-ink text-paper" : ""}`}>
             {r.name}
             {r.is_default ? " (default)" : ""}
           </Link>
         ))}
-        <Link href="/settings?id=new" className={sp.id === "new" || !list.length ? "btn" : "btn-ghost"}>
+        <Link href="/settings?id=new" className={`btn-ghost ${sp.id === "new" || !list.length ? "bg-ink text-paper" : ""}`}>
           New settings
         </Link>
       </div>

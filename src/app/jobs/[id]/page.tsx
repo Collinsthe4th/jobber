@@ -51,9 +51,9 @@ export default async function JobDetail({
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-600">
             <EligibilityBadge value={job.eligibility} note={job.eligibility_note} />
             {job.eligibility_note && <span>{job.eligibility_note}</span>}
-            {job.salary_text && <span className="rounded bg-stone-100 px-2 py-0.5">{job.salary_text}</span>}
-            {job.employment_type && <span className="rounded bg-stone-100 px-2 py-0.5">{job.employment_type}</span>}
-            {job.seniority && <span className="rounded bg-stone-100 px-2 py-0.5 capitalize">{job.seniority}</span>}
+            {job.salary_text && <span className="tag">{job.salary_text}</span>}
+            {job.employment_type && <span className="tag">{job.employment_type}</span>}
+            {job.seniority && <span className="tag">{job.seniority}</span>}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <StatusSelect id={row.id} value={row.status} />

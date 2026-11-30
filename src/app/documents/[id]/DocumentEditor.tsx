@@ -63,7 +63,7 @@ export function DocumentEditor({
   return (
     <div className="space-y-4">
       {warnings.length > 0 && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <div className="mb-1 font-semibold">Check these before approving</div>
           <ul className="list-disc space-y-1 pl-5">
             {warnings.map((w, i) => (

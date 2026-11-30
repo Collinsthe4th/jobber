@@ -150,7 +150,7 @@ export default async function SearchesPage({ searchParams }: { searchParams: Pro
           <h2 className="mb-2 font-semibold">Recent runs</h2>
           <ul className="space-y-2 text-sm">
             {(runs as Run[]).map((r) => (
-              <li key={r.id} className="border-t border-stone-100 pt-2 first:border-0 first:pt-0">
+              <li key={r.id} className="border-t border-stone-200 pt-2 first:border-0 first:pt-0">
                 <span className={r.status === "done" ? "text-emerald-700" : r.status === "failed" ? "text-rose-700" : "text-amber-700"}>{r.status}</span>{" "}
                 · {new Date(r.started_at).toLocaleString("en-GB")} · {r.fetched} checked, {r.matched} matched, {r.added} added
                 {r.error && <div className="text-xs text-rose-700">{r.error}</div>}

@@ -12,11 +12,11 @@ const links = [
   { href: "/settings", label: "Settings", Icon: SlidersIcon },
 ];
 
+/** Wordmark: the name set in mono, with a bracket mark. No icon badge. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 font-bold tracking-tight ${className}`}>
-      <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-sm text-on-brand">J</span>
-      Jobber
+    <span className={`inline-flex items-baseline gap-1 font-mono font-semibold uppercase tracking-[0.2em] ${className}`}>
+      <span aria-hidden>[</span>Jobber<span aria-hidden>]</span>
     </span>
   );
 }
@@ -27,29 +27,37 @@ export function Nav({ email }: { email: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-6">
-            <Link href="/jobs" className="text-lg text-brand">
+      <header className="sticky top-0 z-20 border-b border-ink bg-paper">
+        <div className="mx-auto flex max-w-6xl items-stretch justify-between gap-3 px-4">
+          <div className="flex items-stretch gap-8">
+            <Link href="/jobs" className="flex items-center py-3 text-sm">
               <Logo />
             </Link>
-            <nav className="hidden gap-1 text-sm md:flex">
-              {links.map(({ href, label }) => (
+            <nav className="hidden items-stretch md:flex">
+              {links.map(({ href, label }, i) => (
                 <Link
                   key={href}
                   href={href}
-                  className={`rounded-md px-3 py-1.5 transition ${active(href) ? "bg-brand-soft font-medium text-brand" : "text-stone-600 hover:text-stone-900"}`}
+                  aria-current={active(href) ? "page" : undefined}
+                  className={`flex items-center gap-2 border-l border-ink px-4 font-mono text-xs uppercase tracking-wider transition-colors last:border-r ${
+                    active(href) ? "bg-ink text-paper" : "hover:bg-stone-100"
+                  }`}
                 >
+                  <span className="text-[10px] opacity-60">0{i + 1}</span>
                   {label}
                 </Link>
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="hidden max-w-48 truncate text-stone-500 lg:inline">{email}</span>
+          <div className="flex items-center gap-2 py-2 text-sm">
+            <span className="hidden max-w-56 truncate font-mono text-xs text-stone-500 lg:inline">{email}</span>
             <ThemeToggle />
             <form action="/auth/signout" method="post">
-              <button className="btn-ghost h-9 px-2 sm:px-3" aria-label="Sign out" title="Sign out">
+              <button
+                className="inline-flex h-9 items-center gap-2 border border-ink px-2 font-mono text-xs uppercase tracking-wider transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper sm:px-3"
+                aria-label="Sign out"
+                title="Sign out"
+              >
                 <LogOutIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">Sign out</span>
               </button>
@@ -59,13 +67,14 @@ export function Nav({ email }: { email: string }) {
       </header>
 
       {/* Tab bar for phones, where a row of links would not fit. */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <div className="grid grid-cols-4">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="grid grid-cols-4 divide-x divide-ink">
           {links.map(({ href, label, Icon }) => (
             <Link
               key={href}
               href={href}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${active(href) ? "font-semibold text-brand" : "text-stone-500"}`}
+              aria-current={active(href) ? "page" : undefined}
+              className={`flex flex-col items-center gap-1 py-2 font-mono text-[10px] uppercase tracking-wider ${active(href) ? "bg-ink text-paper" : ""}`}
             >
               <Icon className="h-5 w-5" />
               {label}

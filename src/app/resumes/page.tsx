@@ -32,7 +32,7 @@ export default async function ResumesPage({ searchParams }: { searchParams: Prom
               <div className="text-xs text-stone-500">Updated {new Date(r.updated_at).toLocaleDateString("en-GB")}</div>
             </div>
             {r.is_default ? (
-              <span className="rounded bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">Default</span>
+              <span className="tag-solid">Default</span>
             ) : (
               <form action={makeDefaultResume.bind(null, r.id)}>
                 <button className="btn-ghost text-xs">Make default</button>

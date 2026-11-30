@@ -133,9 +133,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-stone-200 bg-white md:block">
+      <div className="hidden overflow-x-auto border border-stone-200 bg-white md:block">
         <table className="w-full text-sm">
-          <thead className="bg-stone-100 text-left text-xs uppercase tracking-wide text-stone-500">
+          <thead className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-wider text-stone-500">
             <tr>
               <th className="px-3 py-2">Fit</th>
               <th className="px-3 py-2">Role</th>
@@ -156,7 +156,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               </tr>
             )}
             {rows.map((r) => (
-              <tr key={r.id} className="border-t border-stone-100 hover:bg-stone-50">
+              <tr key={r.id} className="border-t border-stone-200 hover:bg-stone-50">
                 <td className="px-3 py-2"><ScoreBadge score={r.match_score} /></td>
                 <td className="px-3 py-2">
                   <Link href={`/jobs/${r.id}`} className="font-medium hover:text-brand">{r.job.title}</Link>

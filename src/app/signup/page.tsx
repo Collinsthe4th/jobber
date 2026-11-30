@@ -18,7 +18,7 @@ export default async function SignupPage({
     return (
       <AuthShell mode="signup">
         <div className="text-center">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center border border-ink">
             <MailIcon className="h-7 w-7" />
           </div>
           <h2 className="text-2xl font-bold">Check your inbox</h2>
@@ -44,7 +44,7 @@ export default async function SignupPage({
       <h2 className="text-2xl font-bold">Create your account</h2>
       <p className="mb-6 mt-1 text-sm text-stone-600">It is free. You will confirm your email before signing in.</p>
 
-      {sp.error && <p className="mb-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{sp.error}</p>}
+      {sp.error && <p className="mb-4 border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{sp.error}</p>}
 
       <form action={signUp} className="space-y-4">
         <div>

@@ -1,27 +1,42 @@
 import { ELIGIBILITY_LABELS, type Eligibility } from "@/lib/jobs/types";
 
+/*
+ * Black and white only, so meaning is carried by fill and border style:
+ * solid fill = open to you, solid border = probably open, dashed = unclear, struck through = closed.
+ */
 const ELIGIBILITY_STYLE: Record<Eligibility, string> = {
-  global: "bg-emerald-100 text-emerald-800",
-  africa: "bg-emerald-100 text-emerald-800",
-  emea: "bg-sky-100 text-sky-800",
-  unknown: "bg-amber-100 text-amber-800",
-  restricted: "bg-rose-100 text-rose-800",
+  global: "tag-solid",
+  africa: "tag-solid",
+  emea: "tag",
+  unknown: "tag-dashed",
+  restricted: "tag-dashed line-through opacity-60",
 };
 
 export function EligibilityBadge({ value, note }: { value: Eligibility; note?: string | null }) {
   return (
-    <span title={note ?? undefined} className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${ELIGIBILITY_STYLE[value]}`}>
+    <span title={note ?? undefined} className={ELIGIBILITY_STYLE[value]}>
       {ELIGIBILITY_LABELS[value]}
     </span>
   );
 }
 
+/** Fit score as a number with a 10-segment meter, so it reads at a glance without colour. */
 export function ScoreBadge({ score }: { score: number | null }) {
-  if (score === null) return <span className="text-xs text-stone-400" title="Add a resume to see fit scores">-</span>;
-  const style = score >= 75 ? "bg-emerald-600" : score >= 55 ? "bg-teal-500" : score >= 35 ? "bg-amber-500" : "bg-stone-500";
+  if (score === null)
+    return (
+      <span className="font-mono text-xs text-stone-400" title="Add a resume to see fit scores">
+        --
+      </span>
+    );
+  const filled = Math.round(score / 10);
   return (
-    <span title="Estimated fit with your resume (not a hiring probability)" className={`inline-block min-w-10 rounded px-2 py-0.5 text-center text-xs font-bold text-on-brand ${style}`}>
-      {score}
+    <span title="Estimated fit with your resume (not a hiring probability)" className="inline-flex items-center gap-2 font-mono text-xs">
+      <span className={`w-7 text-right font-semibold ${score >= 75 ? "underline decoration-2 underline-offset-4" : ""}`}>{score}</span>
+      <span aria-hidden className="flex gap-px">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className={`h-3 w-1 border border-ink ${i < filled ? "bg-ink" : ""}`} />
+        ))}
+      </span>
     </span>
   );
 }

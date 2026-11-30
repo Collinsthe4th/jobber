@@ -122,9 +122,9 @@ export function SettingsForm({
         <h2 className="font-semibold">Skill proficiency</h2>
         <div className="space-y-2">
           {s.skills.map((k, i) => (
-            <div key={k.name} className="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-2 sm:border-0 sm:pb-0">
+            <div key={k.name} className="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-2 sm:border-0 sm:pb-0">
               <span className="w-full truncate text-sm font-medium sm:w-48 sm:font-normal">{k.name}</span>
-              <div className="flex overflow-hidden rounded-md border border-stone-300">
+              <div className="flex overflow-hidden border border-stone-300">
                 {LEVELS.map((l) => (
                   <button
                     key={l.value}
@@ -172,13 +172,13 @@ export function SettingsForm({
             <div className="label">From your resume</div>
             <div className="flex flex-wrap gap-1">
               {missing.map((m) => (
-                <button key={m} type="button" className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100" onClick={() => addSkill(m)}>
+                <button key={m} type="button" className="border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100" onClick={() => addSkill(m)}>
                   + {m}
                 </button>
               ))}
               <button
                 type="button"
-                className="rounded px-2 py-0.5 text-xs text-brand underline"
+                className="px-2 py-0.5 text-xs text-brand underline"
                 onClick={() => set({ skills: [...s.skills, ...missing.map((n) => ({ name: n, level: "proficient" as const }))] })}
               >
                 Add all as Proficient

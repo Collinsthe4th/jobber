@@ -16,9 +16,9 @@ export default async function LoginPage({
       <h2 className="text-2xl font-bold">Sign in</h2>
       <p className="mb-6 mt-1 text-sm text-stone-600">Use the email and password you signed up with.</p>
 
-      {sp.message && <p className="mb-4 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900" role="status">{sp.message}</p>}
+      {sp.message && <p className="mb-4 border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900" role="status">{sp.message}</p>}
       {sp.error && (
-        <div className="mb-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
+        <div className="mb-4 border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
           {sp.error}
           {sp.resend && sp.email && (
             <form action={resendConfirmation} className="mt-2">
