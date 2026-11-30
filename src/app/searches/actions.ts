@@ -50,7 +50,7 @@ export async function saveSearch(id: string | null, formData: FormData) {
     company_boards: parseBoards(String(formData.get("company_boards") ?? "")),
     active: formData.get("active") === "on",
   };
-  if (row.eligibility.length === 0) row.eligibility = ["global", "africa", "emea"];
+  if (row.eligibility.length === 0) row.eligibility = ["nigeria", "global", "africa", "emea"];
   const res = id
     ? await supabase.from("saved_searches").update(row).eq("id", id)
     : await supabase.from("saved_searches").insert(row);

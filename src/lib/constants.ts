@@ -13,8 +13,9 @@ export const STATUS_LABELS: Record<Status, string> = {
 };
 
 export const ELIGIBILITY_OPTIONS = [
+  { value: "nigeria", label: "Nigeria" },
   { value: "global", label: "Worldwide" },
-  { value: "africa", label: "Africa eligible" },
+  { value: "africa", label: "Africa" },
   { value: "emea", label: "EMEA" },
   { value: "unknown", label: "Unclear" },
   { value: "restricted", label: "Restricted" },
@@ -26,6 +27,10 @@ export const SOURCE_OPTIONS = [
   { value: "remotive", label: "Remotive" },
   { value: "remoteok", label: "Remote OK" },
   { value: "arbeitnow", label: "Arbeitnow" },
+  { value: "hn", label: "Hacker News" },
+  { value: "wwr", label: "We Work Remotely" },
+  { value: "workingnomads", label: "Working Nomads" },
+  { value: "reddit", label: "Reddit" },
 ] as const;
 
 export const SOURCE_LABELS: Record<string, string> = {
@@ -34,6 +39,10 @@ export const SOURCE_LABELS: Record<string, string> = {
   remotive: "Remotive",
   remoteok: "Remote OK",
   arbeitnow: "Arbeitnow",
+  hn: "Hacker News",
+  wwr: "We Work Remotely",
+  workingnomads: "Working Nomads",
+  reddit: "Reddit",
   greenhouse: "Greenhouse",
   lever: "Lever",
   ashby: "Ashby",

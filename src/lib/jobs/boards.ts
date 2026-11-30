@@ -24,10 +24,14 @@ interface GreenhouseJob {
 }
 
 async function fetchGreenhouse(slug: string): Promise<NormalizedJob[]> {
-  const data: { jobs?: GreenhouseJob[] } = await fetchJson(
-    `Greenhouse (${slug})`,
-    `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs?content=true`,
-  );
+  const path = `/v1/boards/${encodeURIComponent(slug)}/jobs?content=true`;
+  let data: { jobs?: GreenhouseJob[] };
+  try {
+    data = await fetchJson(`Greenhouse (${slug})`, `https://boards-api.greenhouse.io${path}`, { retry: false });
+  } catch {
+    // Boards hosted on Greenhouse's EU servers are only served from the EU API.
+    data = await fetchJson(`Greenhouse (${slug})`, `https://boards-api.eu.greenhouse.io${path}`);
+  }
   return (data.jobs ?? []).map((j) => {
     const location = j.location?.name ?? null;
     return buildJob(
@@ -169,6 +173,6 @@ export async function fetchCompanyBoard(board: CompanyBoard): Promise<Normalized
   const slug = board.slug.trim();
   const jobs =
     board.ats === "greenhouse" ? await fetchGreenhouse(slug) : board.ats === "lever" ? await fetchLever(slug) : await fetchAshby(slug);
-  // Company boards list office jobs too, so only keep remote ones.
-  return jobs.filter((j) => j.remote);
+  // Company boards list office jobs too. Keep remote ones, and office jobs in Nigeria.
+  return jobs.filter((j) => j.remote || j.eligibility === "nigeria");
 }

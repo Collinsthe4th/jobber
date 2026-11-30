@@ -19,7 +19,7 @@ type Run = {
 
 function SearchForm({ s }: { s: (SavedSearchRow & { active: boolean }) | null }) {
   const sources = s?.sources ?? SOURCE_OPTIONS.map((o) => o.value);
-  const elig = s?.eligibility ?? ["global", "africa", "emea"];
+  const elig = s?.eligibility ?? ["nigeria", "global", "africa", "emea"];
   return (
     <form action={saveSearch.bind(null, s?.id ?? null)} className="card space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
@@ -62,7 +62,7 @@ function SearchForm({ s }: { s: (SavedSearchRow & { active: boolean }) | null })
             </label>
           ))}
         </div>
-        <p className="mt-1 text-xs text-stone-500">Worldwide, Africa eligible and EMEA are the safe choices for applicants in Africa. Unclear jobs do not say where you must be based.</p>
+        <p className="mt-1 text-xs text-stone-500">Nigeria, Worldwide, Africa and EMEA are the groups open to applicants in Nigeria. Unclear jobs do not say where you must be based.</p>
       </fieldset>
       <fieldset>
         <legend className="label">Job sources</legend>

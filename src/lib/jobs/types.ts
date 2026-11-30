@@ -1,8 +1,9 @@
-export type Eligibility = "global" | "africa" | "emea" | "restricted" | "unknown";
+export type Eligibility = "nigeria" | "global" | "africa" | "emea" | "restricted" | "unknown";
 
 export const ELIGIBILITY_LABELS: Record<Eligibility, string> = {
+  nigeria: "Nigeria",
   global: "Worldwide",
-  africa: "Africa eligible",
+  africa: "Africa",
   emea: "EMEA",
   restricted: "Restricted",
   unknown: "Unclear",
@@ -17,6 +18,10 @@ export type SourceId =
   | "greenhouse"
   | "lever"
   | "ashby"
+  | "hn"
+  | "wwr"
+  | "workingnomads"
+  | "reddit"
   | "url";
 
 /** A job listing after it has been mapped from a source's own format. */
@@ -44,6 +49,8 @@ export interface NormalizedJob {
   tags: string[];
   postedAt: string | null;
   expiresAt: string | null;
+  /** An email address the posting asks applications to be sent to, if any. */
+  applyEmail?: string | null;
 }
 
 export interface SourceQuery {

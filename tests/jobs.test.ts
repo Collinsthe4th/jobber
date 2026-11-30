@@ -12,10 +12,24 @@ test("worldwide locations are global", () => {
   assert.equal(classifyEligibility({ locations: ["Anywhere in the World"] }).eligibility, "global");
 });
 
-test("Africa and EMEA are detected", () => {
-  assert.equal(classifyEligibility({ locations: ["USA, Nigeria"] }).eligibility, "africa");
+test("Nigeria, Africa and EMEA are detected", () => {
+  assert.equal(classifyEligibility({ locations: ["USA, Nigeria"] }).eligibility, "nigeria");
+  assert.equal(classifyEligibility({ locations: ["Lagos"] }).eligibility, "nigeria");
   assert.equal(classifyEligibility({ locations: ["Remote - Africa"] }).eligibility, "africa");
+  assert.equal(classifyEligibility({ locations: ["West Africa"] }).eligibility, "africa");
   assert.equal(classifyEligibility({ locations: ["EMEA"] }).eligibility, "emea");
+});
+
+test("other African countries and regions without Nigeria are restricted", () => {
+  assert.equal(classifyEligibility({ locations: ["South Africa"] }).eligibility, "restricted");
+  assert.equal(classifyEligibility({ locations: ["Nairobi, Kenya"] }).eligibility, "restricted");
+  assert.equal(classifyEligibility({ locations: ["East Africa"] }).eligibility, "restricted");
+  assert.equal(classifyEligibility({ locations: ["Africa; South Africa"] }).eligibility, "africa");
+});
+
+test("a description can mark a vague job as Nigeria only", () => {
+  const r = classifyEligibility({ locations: ["Hybrid"], description: "This role is only available to candidates located in Nigeria." });
+  assert.equal(r.eligibility, "nigeria");
 });
 
 test("country limited jobs are restricted", () => {
