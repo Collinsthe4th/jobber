@@ -82,7 +82,7 @@ export function SettingsForm({
           />
           <p className="mt-1 text-xs text-stone-500">Tailored resumes never claim more than this.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label">Detail</label>
             <select className="input" value={s.tone} onChange={(e) => set({ tone: e.target.value as TailorSettings["tone"] })}>
@@ -122,15 +122,15 @@ export function SettingsForm({
         <h2 className="font-semibold">Skill proficiency</h2>
         <div className="space-y-2">
           {s.skills.map((k, i) => (
-            <div key={k.name} className="flex items-center gap-2">
-              <span className="w-48 truncate text-sm">{k.name}</span>
+            <div key={k.name} className="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-2 sm:border-0 sm:pb-0">
+              <span className="w-full truncate text-sm font-medium sm:w-48 sm:font-normal">{k.name}</span>
               <div className="flex overflow-hidden rounded-md border border-stone-300">
                 {LEVELS.map((l) => (
                   <button
                     key={l.value}
                     type="button"
                     onClick={() => set({ skills: s.skills.map((x, j) => (j === i ? { ...x, level: l.value } : x)) })}
-                    className={`px-3 py-1 text-xs ${k.level === l.value ? "bg-brand text-white" : "bg-white hover:bg-stone-100"}`}
+                    className={`px-3 py-1 text-xs ${k.level === l.value ? "bg-brand text-on-brand" : "bg-white hover:bg-stone-100"}`}
                   >
                     {l.label}
                   </button>
@@ -144,7 +144,7 @@ export function SettingsForm({
         </div>
         <div className="flex gap-2">
           <input
-            className="input max-w-xs"
+            className="input sm:max-w-xs"
             value={newSkill}
             onChange={(e) => setNewSkill(e.target.value)}
             placeholder="Add a skill"

@@ -31,7 +31,7 @@ export default async function ResumePage({
       <Link href="/resumes" className="text-sm text-stone-500 hover:text-stone-900">&larr; All resumes</Link>
       <Flash error={sp.error} message={sp.message} />
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <form action={renameResume.bind(null, id)} className="flex gap-2">
+        <form action={renameResume.bind(null, id)} className="flex w-full gap-2 sm:w-auto">
           <input name="name" defaultValue={data.name} className="input text-lg font-semibold" aria-label="Resume name" />
           <button className="btn-ghost">Rename</button>
         </form>

@@ -1,9 +1,63 @@
 @import "tailwindcss";
 
+/* Dark mode follows a "dark" class on <html>, set by the theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-brand: #0f766e;
   --color-brand-soft: #ccfbf1;
+  /* Text that sits on a brand-coloured background. */
+  --color-on-brand: #ffffff;
+}
+
+/*
+ * Dark theme. Instead of adding dark: classes to every element, the colour scales the app
+ * uses are remapped: stone runs from dark to light, "white" becomes the card surface, and the
+ * light status tints become dark tints with light text. Unlayered rules beat Tailwind's theme layer.
+ */
+.dark {
+  color-scheme: dark;
+  --color-white: #181514;
+  --color-stone-50: #0f0d0c;
+  --color-stone-100: #1f1b19;
+  --color-stone-200: #2c2825;
+  --color-stone-300: #423c38;
+  --color-stone-400: #6b6560;
+  --color-stone-500: #a29b95;
+  --color-stone-600: #c9c3be;
+  --color-stone-700: #ddd8d4;
+  --color-stone-800: #eeebe8;
+  --color-stone-900: #f7f5f3;
+
+  --color-brand: #2dd4bf;
+  --color-brand-soft: #134e4a;
+  --color-on-brand: #042f2e;
+
+  --color-emerald-100: #064e3b;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-rose-50: #3b0a14;
+  --color-rose-100: #4c0519;
+  --color-rose-200: #881337;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-rose-900: #ffe4e6;
+  --color-amber-50: #2d1a03;
+  --color-amber-100: #451a03;
+  --color-amber-200: #78350f;
+  --color-amber-500: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-sky-100: #0c3a5a;
+  --color-sky-800: #bae6fd;
+  --color-teal-50: #042f2e;
+  --color-teal-200: #115e59;
+  --color-teal-500: #5eead4;
+  --color-teal-900: #ccfbf1;
 }
 
 body {
@@ -11,17 +65,22 @@ body {
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-medium text-on-brand transition hover:opacity-90 disabled:opacity-50;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-100 disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-stone-100 disabled:opacity-50;
 }
 .input {
-  @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft;
+  @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm placeholder:text-stone-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft;
 }
 .label {
   @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500;
 }
 .card {
-  @apply rounded-lg border border-stone-200 bg-white p-5;
+  @apply rounded-lg border border-stone-200 bg-white p-4 sm:p-5;
+}
+
+/* Keeps sticky action bars above the mobile tab bar. */
+.action-bar {
+  @apply sticky bottom-16 z-10 -mx-4 border-t border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur md:bottom-0;
 }

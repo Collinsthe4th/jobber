@@ -35,7 +35,7 @@ function SearchForm({ s }: { s: (SavedSearchRow & { active: boolean }) | null })
           <label className="label">Leave out titles containing</label>
           <input name="exclude_keywords" defaultValue={s?.exclude_keywords} className="input" placeholder="senior, principal, sales" />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label">Posted within (days)</label>
             <input name="posted_within_days" type="number" min={1} max={90} defaultValue={s?.posted_within_days ?? 14} className="input" />
@@ -127,7 +127,7 @@ export default async function SearchesPage({ searchParams }: { searchParams: Pro
                 {s.last_run_at ? ` · last run ${new Date(s.last_run_at).toLocaleString("en-GB")}` : " · never run"}
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               <form action={runSearchNow.bind(null, s.id)}>
                 <button className="btn">Run now</button>
               </form>

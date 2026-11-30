@@ -20,7 +20,7 @@ function BulletList({ bullets, onChange }: { bullets: { id: string; text: string
   return (
     <div className="space-y-2">
       {bullets.map((b, i) => (
-        <div key={b.id} className="flex gap-2">
+        <div key={b.id} className="flex flex-col gap-2 sm:flex-row">
           <textarea
             aria-label="Bullet point"
             className="input"
@@ -131,7 +131,7 @@ export function ResumeEditor({ id, initial }: { id: string; initial: ResumeData 
               <Field label="Location" value={e.location} onChange={(v) => setExp(i, { location: v })} />
             </div>
             <BulletList bullets={e.bullets} onChange={(b) => setExp(i, { bullets: b })} />
-            <div className="flex gap-2 text-xs">
+            <div className="flex flex-wrap gap-2 text-xs">
               <button type="button" className="btn-ghost" onClick={() => set({ experience: move(r.experience, i, -1) })}>Move up</button>
               <button type="button" className="btn-ghost" onClick={() => set({ experience: move(r.experience, i, 1) })}>Move down</button>
               <button type="button" className="btn-ghost text-rose-700" onClick={() => set({ experience: r.experience.filter((_, j) => j !== i) })}>
@@ -201,7 +201,7 @@ export function ResumeEditor({ id, initial }: { id: string; initial: ResumeData 
         />
       </section>
 
-      <div className="sticky bottom-0 flex items-center gap-3 border-t border-stone-200 bg-stone-50 py-3">
+      <div className="action-bar flex items-center gap-3">
         <button className="btn" onClick={save} disabled={pending || !dirty}>
           {pending ? "Saving..." : "Save resume"}
         </button>

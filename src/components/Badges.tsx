@@ -18,9 +18,9 @@ export function EligibilityBadge({ value, note }: { value: Eligibility; note?: s
 
 export function ScoreBadge({ score }: { score: number | null }) {
   if (score === null) return <span className="text-xs text-stone-400" title="Add a resume to see fit scores">-</span>;
-  const style = score >= 75 ? "bg-emerald-600" : score >= 55 ? "bg-teal-500" : score >= 35 ? "bg-amber-500" : "bg-stone-400";
+  const style = score >= 75 ? "bg-emerald-600" : score >= 55 ? "bg-teal-500" : score >= 35 ? "bg-amber-500" : "bg-stone-500";
   return (
-    <span title="Estimated fit with your resume (not a hiring probability)" className={`inline-block min-w-10 rounded px-2 py-0.5 text-center text-xs font-bold text-white ${style}`}>
+    <span title="Estimated fit with your resume (not a hiring probability)" className={`inline-block min-w-10 rounded px-2 py-0.5 text-center text-xs font-bold text-on-brand ${style}`}>
       {score}
     </span>
   );

@@ -44,9 +44,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           <h1 className="text-2xl font-bold">Jobs</h1>
           <p className="text-sm text-stone-600">Your application tracker. Fit scores are estimates based on your default resume.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <form action={runAllSearches}>
-            <button className="btn">Run my searches</button>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <form action={runAllSearches} className="flex-1 sm:flex-none">
+            <button className="btn w-full">Run my searches</button>
           </form>
           <a className="btn-ghost" href="/api/export?format=xlsx">Export .xlsx</a>
           <a className="btn-ghost" href="/api/export?format=csv">Export .csv</a>
@@ -59,18 +59,18 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       )}
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
-        <form action={importJobLink} className="card flex gap-2">
+        <form action={importJobLink} className="card flex flex-col gap-2 sm:flex-row">
           <input name="url" type="url" required placeholder="Paste a job link (company careers page, Greenhouse, Lever...)" className="input" />
           <button className="btn shrink-0">Import</button>
         </form>
         <details className="card">
           <summary className="cursor-pointer text-sm font-medium">Add a job by hand</summary>
           <form action={addManualJob} className="mt-3 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               <input name="title" required placeholder="Job title" className="input" />
               <input name="company" required placeholder="Company" className="input" />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               <input name="location" placeholder="Where applicants can be based" className="input" />
               <input name="url" type="url" placeholder="Link to the post" className="input" />
             </div>
@@ -80,29 +80,60 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         </details>
       </div>
 
-      <form className="mb-4 flex flex-wrap gap-2 text-sm">
-        <input name="q" defaultValue={sp.q} placeholder="Search title, company, description" className="input max-w-xs" />
-        <select name="status" defaultValue={sp.status ?? ""} className="input max-w-40">
+      <form className="mb-4 grid grid-cols-2 gap-2 text-sm sm:flex sm:flex-wrap">
+        <input name="q" defaultValue={sp.q} placeholder="Search title, company, description" className="input col-span-2 sm:max-w-xs" />
+        <select name="status" defaultValue={sp.status ?? ""} className="input sm:max-w-44">
           <option value="">Active (not archived)</option>
           <option value="all">All</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>{STATUS_LABELS[s]}</option>
           ))}
         </select>
-        <select name="eligibility" defaultValue={sp.eligibility ?? "all"} className="input max-w-40">
+        <select name="eligibility" defaultValue={sp.eligibility ?? "all"} className="input sm:max-w-44">
           <option value="all">Any eligibility</option>
           {ELIGIBILITY_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        <select name="sort" defaultValue={sp.sort ?? "score"} className="input max-w-40">
+        <select name="sort" defaultValue={sp.sort ?? "score"} className="input sm:max-w-44">
           <option value="score">Best fit first</option>
           <option value="posted">Newest first</option>
         </select>
-        <button className="btn-ghost">Filter</button>
+        <button className="btn-ghost">Apply filters</button>
       </form>
 
-      <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+      {/* Phones get one card per job, because a seven-column table does not fit. */}
+      <ul className="space-y-3 md:hidden">
+        {rows.length === 0 && (
+          <li className="card text-center text-sm text-stone-500">
+            No jobs yet. Create a saved search on the <Link href="/searches" className="text-brand underline">Searches</Link> page, then
+            press Run my searches, or import a job link above.
+          </li>
+        )}
+        {rows.map((r) => (
+          <li key={r.id} className="card space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <Link href={`/jobs/${r.id}`} className="min-w-0">
+                <div className="font-medium leading-snug">{r.job.title}</div>
+                <div className="truncate text-xs text-stone-500">{r.job.company}{r.job.location ? ` · ${r.job.location}` : ""}</div>
+              </Link>
+              <ScoreBadge score={r.match_score} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
+              <EligibilityBadge value={r.job.eligibility} note={r.job.eligibility_note} />
+              {r.job.salary_text && <span>{r.job.salary_text}</span>}
+              <span>{daysAgo(r.job.posted_at ?? r.job.first_seen_at)}</span>
+              <span>· {SOURCE_LABELS[r.job.source] ?? r.job.source}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <StatusSelect id={r.id} value={r.status} />
+              <Link href={`/jobs/${r.id}`} className="text-sm font-medium text-brand">Open</Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-lg border border-stone-200 bg-white md:block">
         <table className="w-full text-sm">
           <thead className="bg-stone-100 text-left text-xs uppercase tracking-wide text-stone-500">
             <tr>

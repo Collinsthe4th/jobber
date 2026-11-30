@@ -82,7 +82,7 @@ export function DocumentEditor({
       )}
 
       {error && <p className="text-sm text-rose-700">{error}</p>}
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-stone-200 bg-stone-50 py-3">
+      <div className="action-bar flex flex-wrap items-center gap-2">
         <button className="btn-ghost" onClick={save} disabled={pending || !dirty}>
           {dirty ? "Save changes" : "Saved"}
         </button>
@@ -126,7 +126,7 @@ function ResumeFields({ value, onChange }: { value: TailoredResume; onChange: (v
               {e.title}, {e.company} <span className="font-normal text-stone-500">{[e.start, e.end].filter(Boolean).join(" - ")}</span>
             </div>
             {e.bullets.map((b, bi) => (
-              <div key={b.sourceId} className="flex gap-2">
+              <div key={b.sourceId} className="flex flex-col gap-2 sm:flex-row">
                 <Area
                   label="Bullet"
                   value={b.text}
@@ -183,7 +183,7 @@ function ResumeFields({ value, onChange }: { value: TailoredResume; onChange: (v
 
       <section className="card text-sm">
         <label className="label">Layout</label>
-        <select className="input max-w-xs" value={value.layout} onChange={(e) => set({ layout: e.target.value as TailoredResume["layout"] })}>
+        <select className="input sm:max-w-xs" value={value.layout} onChange={(e) => set({ layout: e.target.value as TailoredResume["layout"] })}>
           <option value="chronological">Experience first</option>
           <option value="skills_first">Skills first</option>
         </select>
@@ -202,7 +202,7 @@ function LetterFields({ value, onChange }: { value: CoverLetter; onChange: (v: C
       <input className="input" value={value.greeting} onChange={(e) => set({ greeting: e.target.value })} />
       <label className="label">Letter</label>
       {value.paragraphs.map((p, i) => (
-        <div key={i} className="flex gap-2">
+        <div key={i} className="flex flex-col gap-2 sm:flex-row">
           <Area
             label={`Paragraph ${i + 1}`}
             rows={4}
@@ -217,7 +217,7 @@ function LetterFields({ value, onChange }: { value: CoverLetter; onChange: (v: C
       <button className="btn-ghost" onClick={() => set({ paragraphs: [...value.paragraphs, ""] })}>
         Add paragraph
       </button>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         <div>
           <label className="label">Closing</label>
           <input className="input" value={value.closing} onChange={(e) => set({ closing: e.target.value })} />
