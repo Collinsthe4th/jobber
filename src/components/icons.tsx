@@ -1,11 +1,11 @@
 // Small inline icons (Lucide-style strokes), so no icon package is needed.
 type P = { className?: string };
-const base = (className = "h-5 w-5") => ({
+const base = (className = "h-5 w-5", strokeWidth = 2) => ({
   className,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2,
+  strokeWidth,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
@@ -71,5 +71,15 @@ export const MailIcon = ({ className }: P) => (
   <svg {...base(className)}>
     <rect x="2" y="4" width="20" height="16" rx="2" />
     <path d="m22 6-10 7L2 6" />
+  </svg>
+);
+export const ArrowLeftIcon = ({ className }: P) => (
+  <svg {...base(className, 3.25)} strokeLinecap="square" strokeLinejoin="miter">
+    <path d="M21 12H5M12 19l-7-7 7-7" />
+  </svg>
+);
+export const ArrowRightIcon = ({ className }: P) => (
+  <svg {...base(className, 3.25)} strokeLinecap="square" strokeLinejoin="miter">
+    <path d="M3 12h16M12 5l7 7-7 7" />
   </svg>
 );

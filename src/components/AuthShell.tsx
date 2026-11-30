@@ -46,26 +46,29 @@ function SampleMatch() {
 export function AuthShell({ mode, children }: { mode: Mode; children: React.ReactNode }) {
   const copy = COPY[mode];
   return (
-    <div className="grid min-h-screen bg-paper text-ink lg:grid-cols-2">
-      {/* Typographic panel: a full column on large screens, a short header on phones. */}
-      <aside className="flex flex-col gap-8 border-b border-ink p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-12">
-        <div className="flex items-center justify-between">
-          <Link href={mode === "login" ? "/login" : "/signup"} className="text-sm">
+    <div className="grid min-h-screen grid-rows-[auto_1fr] bg-paper text-ink lg:grid-cols-2 lg:grid-rows-1">
+      {/* Typographic panel: a full column on large screens, a compact header on phones and tablets. */}
+      <aside className="flex flex-col gap-5 border-b border-ink px-5 py-4 sm:gap-6 sm:px-8 sm:py-6 lg:gap-8 lg:border-b-0 lg:border-r lg:p-12">
+        <div className="flex items-center justify-between gap-3">
+          <Link href={mode === "login" ? "/login" : "/signup"} className="text-xs sm:text-sm">
             <Logo />
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone-500">{copy.kicker}</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-stone-500 sm:inline">{copy.kicker}</span>
+            <ThemeToggle />
+          </div>
         </div>
         <div>
-          <h1 className="text-4xl font-semibold leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl">
-            {/* The space between lines keeps the words apart for screen readers and copied text. */}
+          <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-6xl lg:leading-[0.95]">
+            {/* Lines stack only on large screens. The space between them keeps the words apart for screen readers. */}
             {copy.headline.map((line, i) => (
-              <span key={line} className="block">
+              <span key={line} className="lg:block">
                 {line}
                 {i < copy.headline.length - 1 ? " " : ""}
               </span>
             ))}
           </h1>
-          <p className="mt-5 hidden max-w-md text-stone-600 sm:block">{copy.sub}</p>
+          <p className="mt-4 hidden max-w-md text-stone-600 md:block">{copy.sub}</p>
         </div>
         <ol className="hidden border-t border-ink lg:block">
           {copy.points.map((p, i) => (
@@ -80,22 +83,21 @@ export function AuthShell({ mode, children }: { mode: Mode; children: React.Reac
         </div>
       </aside>
 
-      <section className="relative flex items-start justify-center px-5 py-10 sm:items-center lg:px-12">
-        <ThemeToggle className="absolute right-4 top-4" />
+      <section className="flex items-start justify-center px-5 py-8 sm:py-12 lg:items-center lg:px-12">
         <div className="w-full max-w-sm">
           {/* Two separate pages, joined by a switch so moving between them is one tap. */}
-          <div className="mb-8 grid grid-cols-2 border border-ink font-mono text-xs uppercase tracking-wider">
+          <div className="mb-6 grid grid-cols-2 border border-ink font-mono text-xs uppercase tracking-wider sm:mb-8">
             <Link
               href="/login"
               aria-current={mode === "login" ? "page" : undefined}
-              className={`py-2.5 text-center transition-colors ${mode === "login" ? "bg-ink text-paper" : "hover:bg-stone-100"}`}
+              className={`py-3 text-center transition-colors ${mode === "login" ? "bg-ink text-paper" : "hover:bg-stone-100"}`}
             >
               Sign in
             </Link>
             <Link
               href="/signup"
               aria-current={mode === "signup" ? "page" : undefined}
-              className={`border-l border-ink py-2.5 text-center transition-colors ${mode === "signup" ? "bg-ink text-paper" : "hover:bg-stone-100"}`}
+              className={`border-l border-ink py-3 text-center transition-colors ${mode === "signup" ? "bg-ink text-paper" : "hover:bg-stone-100"}`}
             >
               Create account
             </Link>

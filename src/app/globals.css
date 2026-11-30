@@ -133,10 +133,21 @@ summary {
 .btn-ghost {
   @apply inline-flex items-center justify-center gap-2 border border-ink bg-transparent px-4 py-2 font-mono text-xs font-medium uppercase tracking-wider text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper disabled:pointer-events-none disabled:opacity-40;
 }
-/* The main action on a screen is marked with an arrow rather than a colour. */
+/*
+ * The main action on a screen is marked with an arrow rather than a colour. The arrow is a
+ * thick SVG stroke used as a mask, so it takes the button's text colour in both themes.
+ */
 .btn::after {
-  content: "→";
-  font-family: var(--font-sans);
+  content: "";
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--arrow-right) center / contain no-repeat;
+  mask: var(--arrow-right) center / contain no-repeat;
+}
+:root {
+  --arrow-right: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.25' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 12h16M12 5l7 7-7 7'/%3E%3C/svg%3E");
 }
 
 .input {

@@ -12,11 +12,13 @@ const links = [
   { href: "/settings", label: "Settings", Icon: SlidersIcon },
 ];
 
-/** Wordmark: the name set in mono, with a bracket mark. No icon badge. */
+/** Wordmark: [JOBBER] in mono, always black on a white block, in both themes. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-baseline gap-1 font-mono font-semibold uppercase tracking-[0.2em] ${className}`}>
-      <span aria-hidden>[</span>Jobber<span aria-hidden>]</span>
+    <span
+      className={`inline-flex items-center border border-ink bg-[#ffffff] px-2 py-1 font-mono font-semibold uppercase leading-none tracking-[0.2em] text-[#000000] ${className}`}
+    >
+      [Jobber]
     </span>
   );
 }
@@ -34,16 +36,15 @@ export function Nav({ email }: { email: string }) {
               <Logo />
             </Link>
             <nav className="hidden items-stretch md:flex">
-              {links.map(({ href, label }, i) => (
+              {links.map(({ href, label }) => (
                 <Link
                   key={href}
                   href={href}
                   aria-current={active(href) ? "page" : undefined}
-                  className={`flex items-center gap-2 border-l border-ink px-4 font-mono text-xs uppercase tracking-wider transition-colors last:border-r ${
+                  className={`flex items-center border-l border-ink px-4 font-mono text-xs uppercase tracking-wider transition-colors last:border-r ${
                     active(href) ? "bg-ink text-paper" : "hover:bg-stone-100"
                   }`}
                 >
-                  <span className="text-[10px] opacity-60">0{i + 1}</span>
                   {label}
                 </Link>
               ))}

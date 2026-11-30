@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EligibilityBadge, ScoreBadge } from "@/components/Badges";
@@ -38,7 +39,7 @@ export default async function JobDetail({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
-        <Link href="/jobs" className="text-sm text-stone-500 hover:text-stone-900">&larr; All jobs</Link>
+        <Link href="/jobs" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-stone-500 hover:text-ink"><ArrowLeftIcon className="h-4 w-4" /> All jobs</Link>
         <Flash error={sp.error} message={sp.message} />
         <div className="card">
           <div className="flex items-start justify-between gap-4">

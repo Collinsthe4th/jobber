@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Flash } from "@/components/Flash";
@@ -28,7 +29,7 @@ export default async function ResumePage({
 
   return (
     <div className="space-y-4">
-      <Link href="/resumes" className="text-sm text-stone-500 hover:text-stone-900">&larr; All resumes</Link>
+      <Link href="/resumes" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-stone-500 hover:text-ink"><ArrowLeftIcon className="h-4 w-4" /> All resumes</Link>
       <Flash error={sp.error} message={sp.message} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <form action={renameResume.bind(null, id)} className="flex w-full gap-2 sm:w-auto">
