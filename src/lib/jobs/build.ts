@@ -1,7 +1,7 @@
 import type { NormalizedJob, SourceId } from "./types.ts";
 import { classifyEligibility, type EligibilityInput } from "./eligibility.ts";
 import { detectSeniority } from "./filter.ts";
-import { normalizeWhitespace } from "./text.ts";
+import { extractApplyEmail, normalizeWhitespace } from "./text.ts";
 
 type Draft = Omit<NormalizedJob, "eligibility" | "eligibilityNote" | "seniority" | "source"> & {
   seniority?: string | null;
@@ -21,6 +21,7 @@ export function buildJob(
     company: normalizeWhitespace(draft.company),
     tags: [...new Set(draft.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 25),
     seniority: detectSeniority(draft.title, draft.seniority),
+    applyEmail: draft.applyEmail ?? extractApplyEmail(draft.description, draft.applyUrl),
     eligibility,
     eligibilityNote: note,
   };

@@ -7,9 +7,10 @@ import type { NormalizedJob, SourceQuery } from "./types.ts";
 import { fetchJson } from "./http.ts";
 import { buildJob, salaryText } from "./build.ts";
 import { htmlToText, toIsoDate, toNumber } from "./text.ts";
+import { COMMUNITY_SOURCES } from "./communitySources.ts";
 
 export interface SourceInfo {
-  id: "himalayas" | "jobicy" | "remotive" | "remoteok" | "arbeitnow";
+  id: "himalayas" | "jobicy" | "remotive" | "remoteok" | "arbeitnow" | "hn" | "wwr" | "workingnomads" | "reddit";
   name: string;
   homepage: string;
   /** Shown next to every listing from this source, as the source's terms ask. */
@@ -329,6 +330,24 @@ export const SOURCES: SourceInfo[] = [
   { id: "remotive", name: "Remotive", homepage: "https://remotive.com", attribution: "Listing from Remotive", fetch: fetchRemotive },
   { id: "remoteok", name: "Remote OK", homepage: "https://remoteok.com", attribution: "Listing from Remote OK", fetch: fetchRemoteOk },
   { id: "arbeitnow", name: "Arbeitnow", homepage: "https://www.arbeitnow.com", attribution: "Listing from Arbeitnow", fetch: fetchArbeitnow },
+  ...(Object.entries(COMMUNITY_SOURCES) as [keyof typeof COMMUNITY_SOURCES, (typeof COMMUNITY_SOURCES)[keyof typeof COMMUNITY_SOURCES]][]).map(
+    ([id, s]) => ({ id, name: s.name, homepage: s.homepage, attribution: `Listing from ${s.name}`, fetch: s.fetch }),
+  ),
+];
+
+/**
+ * Company job boards of employers that hire in Nigeria, used by the home feed.
+ * A board that moves or closes is reported as a failed source and skipped.
+ */
+export const NIGERIA_BOARDS: { ats: "greenhouse" | "lever" | "ashby"; slug: string }[] = [
+  { ats: "greenhouse", slug: "moniepoint" },
+  { ats: "greenhouse", slug: "paystack" },
+  { ats: "greenhouse", slug: "paystackmfb" },
+  { ats: "greenhouse", slug: "alxafrica" },
+  { ats: "greenhouse", slug: "newglobesandbox" },
+  { ats: "greenhouse", slug: "pawapay" },
+  { ats: "greenhouse", slug: "clickatell18" },
+  { ats: "lever", slug: "jobgether" },
 ];
 
 export const SOURCE_BY_ID = Object.fromEntries(SOURCES.map((s) => [s.id, s])) as Record<SourceInfo["id"], SourceInfo>;

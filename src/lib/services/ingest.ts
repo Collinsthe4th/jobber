@@ -47,6 +47,7 @@ export function jobToRow(job: NormalizedJob & { fingerprint?: string }, ownerId:
     tags: job.tags,
     posted_at: job.postedAt,
     expires_at: job.expiresAt,
+    apply_email: job.applyEmail ?? null,
     last_seen_at: new Date().toISOString(),
   };
 }

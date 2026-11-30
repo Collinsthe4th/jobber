@@ -35,6 +35,8 @@ export function htmlToText(html: string | null | undefined): string {
   s = s
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
+    // Some sites (Hacker News) start paragraphs with <p> and never close them.
+    .replace(/<p(\s[^>]*)?>/gi, "\n")
     .replace(/<li[^>]*>/gi, "\n- ")
     .replace(/<\/li>/gi, "")
     .replace(/<\/(p|div|ul|ol|h[1-6]|tr|section)>/gi, "\n")
@@ -85,4 +87,39 @@ export function toNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
   const n = typeof value === "number" ? value : Number(String(value).replace(/[^0-9.]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
+const NOT_FOR_APPLYING = /^(no-?reply|donotreply|privacy|legal|dpo|gdpr|abuse|security|press|media|billing|accounts?)@/i;
+
+/**
+ * Finds the address a posting asks applications to go to. Emails near words such as "apply",
+ * "CV" or "resume" win, and addresses such as privacy@ or noreply@ are skipped.
+ */
+export function extractApplyEmail(text: string, applyUrl?: string | null): string | null {
+  const mailto = applyUrl?.match(/^mailto:([^?]+)/i)?.[1];
+  if (mailto) return decodeURIComponent(mailto).toLowerCase();
+  const candidates: { email: string; score: number }[] = [];
+  for (const m of text.matchAll(EMAIL_RE)) {
+    const email = m[0].replace(/\.$/, "").toLowerCase();
+    if (NOT_FOR_APPLYING.test(email) || /example\.(com|org)$/.test(email)) continue;
+    const around = text.slice(Math.max(0, (m.index ?? 0) - 120), (m.index ?? 0) + 40).toLowerCase();
+    const score = /apply|application|cv|resume|résumé|send|submit|interested|portfolio/.test(around) ? 2 : 0;
+    candidates.push({ email, score: score + (/^(jobs|careers|hiring|recruit|hr|talent|apply)/.test(email) ? 1 : 0) });
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0]?.score ? candidates[0].email : null;
+}
+
+/** All http(s) links in a block of text, in order. */
+export function extractLinks(text: string): string[] {
+  return [...new Set([...text.matchAll(/https?:\/\/[^\s"'<>)\]]+/gi)].map((m) => m[0].replace(/[.,;:!?]+$/, "")))];
+}
+
+/** Link that most likely leads to the application form. */
+export function pickApplyLink(links: string[]): string | null {
+  const apply = links.find((l) =>
+    /greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|smartrecruiters|breezy\.hr|recruitee|teamtailor|bamboohr|jobvite|personio|workday|careers|\/jobs?\b|\/apply|forms\.gle|docs\.google\.com\/forms|typeform/i.test(l),
+  );
+  return apply ?? null;
 }
